@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     max_queue_depth: int = 8
     max_pages: int = 200
     min_disk_mb: int = 512
-    version: str = "0.2.1"
+    version: str = "0.3.0"
     queue_name: str = "pdf"
 
 

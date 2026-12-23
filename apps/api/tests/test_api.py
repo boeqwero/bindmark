@@ -55,6 +55,10 @@ def test_health(client):
     assert "images" in body["kinds"]
     assert "unlock" in body["kinds"]
     assert "flatten" in body["kinds"]
+    assert "repair" in body["kinds"]
+    assert "pdfa" in body["kinds"]
+    assert "protect" in body["kinds"]
+    assert "text" in body["kinds"]
 
 
 def test_index_serves_workbench(client):
@@ -64,8 +68,12 @@ def test_index_serves_workbench(client):
     assert "PDFPaywallFree" not in response.text
     assert 'value="ocr"' in response.text
     assert 'value="merge"' in response.text
+    assert 'value="crop"' in response.text
+    assert 'value="repair"' in response.text
+    assert 'value="protect"' in response.text
     assert 'id="job-caption"' in response.text
     assert 'id="file-list"' in response.text
+    assert 'id="stations"' in response.text
     assert "four hosted presses" not in response.text
 
 
@@ -129,6 +137,25 @@ def test_accepts_flatten_kind(client):
     )
     assert response.status_code == 202
     assert response.json()["kind"] == "flatten"
+
+
+def test_accepts_repair_kind(client):
+    response = client.post(
+        "/api/jobs",
+        data={"kind": "repair"},
+        files={"file": ("a.pdf", MIN_PDF, "application/pdf")},
+    )
+    assert response.status_code == 202
+    assert response.json()["kind"] == "repair"
+
+
+def test_protect_needs_password(client):
+    response = client.post(
+        "/api/jobs",
+        data={"kind": "protect"},
+        files={"file": ("a.pdf", MIN_PDF, "application/pdf")},
+    )
+    assert response.status_code == 400
 
 
 def test_rejects_oversize(client, monkeypatch):

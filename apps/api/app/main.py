@@ -40,6 +40,12 @@ TIMEOUTS = {
     "images": 90,
     "unlock": 60,
     "flatten": 90,
+    "repair": 60,
+    "pdfa": 90,
+    "grayscale": 90,
+    "extractimg": 90,
+    "text": 60,
+    "protect": 60,
 }
 
 DOWNLOAD_TYPES = {
@@ -50,6 +56,12 @@ DOWNLOAD_TYPES = {
     "images": "application/zip",
     "unlock": "application/pdf",
     "flatten": "application/pdf",
+    "repair": "application/pdf",
+    "pdfa": "application/pdf",
+    "grayscale": "application/pdf",
+    "extractimg": "application/zip",
+    "text": "application/zip",
+    "protect": "application/pdf",
 }
 
 
@@ -241,7 +253,12 @@ async def create_job(
     if kind not in KINDS:
         raise HTTPException(
             400,
-            {"error": "kind must be ocr, tables, compress, docx, images, unlock, or flatten"},
+            {
+                "error": (
+                    "kind must be ocr, tables, compress, docx, images, unlock, flatten, "
+                    "repair, pdfa, grayscale, extractimg, text, or protect"
+                )
+            },
         )
 
     filename = sanitize_filename(file.filename or "upload.pdf")
@@ -250,6 +267,8 @@ async def create_job(
     blob = head + rest
     sniffed = check_upload(kind, filename, len(blob), head)
     options = _job_options(kind, lang, preset, force_ocr, dpi, fmt)
+    if kind == "protect" and not (password or "").strip():
+        raise HTTPException(400, {"error": "protect needs a password"})
 
     r = redis_client()
     ip = client_ip(request)
@@ -262,7 +281,7 @@ async def create_job(
     suffix = Path(filename).suffix.lower() or (".pdf" if sniffed == "pdf" else ".bin")
     input_path = dest / f"input{suffix}"
     input_path.write_bytes(blob)
-    if kind == "unlock" and (password or "").strip():
+    if kind in {"unlock", "protect"} and (password or "").strip():
         secret = dest / ".password"
         secret.write_text(password.strip("\n"), encoding="utf-8")
         secret.chmod(0o600)

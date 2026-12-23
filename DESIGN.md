@@ -18,7 +18,7 @@ Utilitarian. Job docket, not a SaaS dashboard. Warm paper light mode is the prin
 
 ## Material
 
-Real: product name Bindmark; GitHub and Worker names stay pdf-paywall-free; desk jobs (merge, split/extract, rotate/reorder/delete, watermark/numbers/Bates, images to PDF); press jobs (searchable PDF, tables to Excel/CSV, compression, PDF to Word, PDF to images, open with password, flatten); 40 MB cap; 15 minute deletion on the press; no long-term storage.
+Real: product name Bindmark; GitHub and Worker names stay pdf-paywall-free; desk jobs (merge, split/extract, rotate/reorder/delete, reverse, crop, compare, watermark/numbers/Bates, images to PDF); press jobs (searchable PDF, tables to Excel/CSV, compression, PDF to Word, PDF to images, extract images, PDF to text, repair, PDF/A, grayscale, open with password, protect, flatten); 40 MB cap; 15 minute deletion on the press; no long-term storage.
 
 Pictures: one small functional upload glyph, one logo mark (a docket sheet with a folded corner and accent dot), and the live ticket (empty briefing, uploading, queued, running, ready, collected, cancelled, error).
 
@@ -44,7 +44,7 @@ Top mast with logo lockup and wordmark, a one-line lede, and a theme toggle. Mai
 
 ## Interaction
 
-- Jobs stay native radios in two compact groups (On this device / On the press). Names sit on a dense chip grid; the selected job's one-line caption sits under the grid (tide rule for desk, rust for press). Arrow keys move within a group. Selected press chip is ink-marked; selected desk chip is tide-marked.
+- Station tabs (All / Bindery / Convert / Finish / Vault / Press) filter the chip grid. Jobs stay native radios in two compact groups (On this device / On the press). Names sit on a dense chip grid; the selected job's one-line caption sits under the grid (tide rule for desk, rust for press). Arrow keys move within a group. Selected press chip is ink-marked; selected desk chip is tide-marked. A stitch mark on the left of the docket is the bindery cue, not a logo restyle.
 - File input is a dropzone: click, keyboard, or drag-and-drop. Merge and images-to-PDF take more than one file. Client-side checks mirror the server for press jobs (type per job, 40 MB cap, empty file). One file shows a card with name, size, type badge, Replace, and Remove. Two or more files become a numbered list with Up, Down, and Remove so merge order is visible. Desk PDFs under 12 MB also show a page count once pdf-lib has loaded.
 - Options swap with the job. OCR and tables show an accuracy disclaimer. Open-with-password takes a password that is not stored in localStorage. Watermark has CONFIDENTIAL / DRAFT / COPY chips that fill the text field. Rotate is four radio presets, not a hidden select.
 - Run button is disabled until a valid file is attached. Desk jobs use the tide fill; press jobs use rust. `Ctrl/Cmd + Enter` runs. Desk jobs run via vendored pdf-lib in this tab. Press uploads use real XHR progress; queued/running use an indeterminate bar, elapsed timer, and a stage rail (Upload, Queue, Press, Ready on the press; Attach, Desk, Ready on the device).

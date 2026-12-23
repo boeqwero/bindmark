@@ -9,12 +9,12 @@
     <title>Bindmark: PDF jobs on this device and on the press</title>
     <meta
       name="description"
-      content="Searchable PDFs, tables to Excel, Ghostscript compression, PDF to Word, plus merge, split, rotate, watermark, and images to PDF in the browser. Hosted files are deleted after download or within 15 minutes."
+      content="Bindmark PDF workbench: merge, split, crop, compress, OCR, Word, PDF/A, repair, lock, extract text and images. Desk jobs stay in the tab. Press files are deleted after download or within 15 minutes."
     />
     <meta property="og:title" content="Bindmark" />
     <meta
       property="og:description"
-      content="Hosted OCR, tables, compression, and Word, plus on-device merge, split, rotate, watermark, and images to PDF. Press files are deleted after download or within 15 minutes."
+      content="Print-shop PDF jobs. Desk work stays in the tab. Press files are deleted after download or within 15 minutes."
     />
     <meta property="og:type" content="website" />
     <link
@@ -94,8 +94,8 @@
         </button>
       </div>
       <p class="lede">
-        Everyday PDF work stays in this tab. Heavy jobs (OCR, tables, Ghostscript,
-        Word) still run on the press, then the file is deleted.
+        A print-shop bench for PDF work. Bindery jobs stay in this tab. The press
+        (OCR, Ghostscript, qpdf, Word) deletes the file after download.
       </p>
     </header>
     <main id="work" class="work">
@@ -105,6 +105,14 @@
             <h2 id="jobs-heading" class="section-title">Choose a job</h2>
           </div>
           <div class="switcher" role="group" aria-label="Bindmark tools">
+            <div id="stations" class="stations" role="tablist" aria-label="Shop stations">
+              <button type="button" class="station-tab is-active" data-station-tab="all" role="tab" aria-selected="true">All</button>
+              <button type="button" class="station-tab" data-station-tab="bindery" role="tab" aria-selected="false">Bindery</button>
+              <button type="button" class="station-tab" data-station-tab="convert" role="tab" aria-selected="false">Convert</button>
+              <button type="button" class="station-tab" data-station-tab="finish" role="tab" aria-selected="false">Finish</button>
+              <button type="button" class="station-tab" data-station-tab="vault" role="tab" aria-selected="false">Vault</button>
+              <button type="button" class="station-tab" data-station-tab="press" role="tab" aria-selected="false">Press</button>
+            </div>
             <fieldset class="jobs jobs--desk">
               <legend class="job-group-label">On this device</legend>
               <label class="job" data-berth="device">
@@ -118,6 +126,18 @@
               <label class="job" data-berth="device">
                 <input type="radio" name="kind" value="pages" />
                 <span class="job-body"><strong>Rotate, reorder, delete</strong></span>
+              </label>
+              <label class="job" data-berth="device">
+                <input type="radio" name="kind" value="reverse" />
+                <span class="job-body"><strong>Reverse pages</strong></span>
+              </label>
+              <label class="job" data-berth="device">
+                <input type="radio" name="kind" value="crop" />
+                <span class="job-body"><strong>Crop margins</strong></span>
+              </label>
+              <label class="job" data-berth="device">
+                <input type="radio" name="kind" value="compare" />
+                <span class="job-body"><strong>Compare PDFs</strong></span>
               </label>
               <label class="job" data-berth="device">
                 <input type="radio" name="kind" value="stamp" />
@@ -151,8 +171,32 @@
                 <span class="job-body"><strong>PDF to images</strong></span>
               </label>
               <label class="job" data-berth="press">
+                <input type="radio" name="kind" value="extractimg" />
+                <span class="job-body"><strong>Extract images</strong></span>
+              </label>
+              <label class="job" data-berth="press">
+                <input type="radio" name="kind" value="text" />
+                <span class="job-body"><strong>PDF to text</strong></span>
+              </label>
+              <label class="job" data-berth="press">
+                <input type="radio" name="kind" value="repair" />
+                <span class="job-body"><strong>Repair PDF</strong></span>
+              </label>
+              <label class="job" data-berth="press">
+                <input type="radio" name="kind" value="pdfa" />
+                <span class="job-body"><strong>PDF to PDF/A</strong></span>
+              </label>
+              <label class="job" data-berth="press">
+                <input type="radio" name="kind" value="grayscale" />
+                <span class="job-body"><strong>Grayscale</strong></span>
+              </label>
+              <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="unlock" />
                 <span class="job-body"><strong>Open with password</strong></span>
+              </label>
+              <label class="job" data-berth="press">
+                <input type="radio" name="kind" value="protect" />
+                <span class="job-body"><strong>Protect PDF</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="flatten" />
@@ -418,10 +462,45 @@
           </div>
         </div>
 
+        <div id="crop-options" class="panel options" hidden>
+          <h2 class="section-title">Crop</h2>
+          <fieldset class="presets">
+            <legend>Margin on every side</legend>
+            <label class="preset">
+              <input type="radio" name="margin" value="0" checked />
+              <span class="preset-text">
+                <strong>No trim</strong>
+                <span class="preset-note">Keep the current crop box.</span>
+              </span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="margin" value="12" />
+              <span class="preset-text">
+                <strong>Hairline</strong>
+                <span class="preset-note">12 pt, about 4 mm.</span>
+              </span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="margin" value="36" />
+              <span class="preset-text">
+                <strong>Half inch</strong>
+                <span class="preset-note">36 pt. A common office trim.</span>
+              </span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="margin" value="72" />
+              <span class="preset-text">
+                <strong>One inch</strong>
+                <span class="preset-note">72 pt. Aggressive crop.</span>
+              </span>
+            </label>
+          </fieldset>
+        </div>
+
         <div id="unlock-options" class="panel options" hidden>
-          <h2 class="section-title">PDF password</h2>
+          <h2 class="section-title" id="password-heading">PDF password</h2>
           <div class="field">
-            <label for="pdf-password">PDF password</label>
+            <label for="pdf-password">Password</label>
             <input
               id="pdf-password"
               name="password"
@@ -429,7 +508,7 @@
               autocomplete="off"
               spellcheck="false"
             />
-            <p class="hint">
+            <p class="hint" id="password-hint">
               Used once on the press, written to a short-lived file next to the job,
               then deleted. Bindmark will not try other passwords.
             </p>
@@ -664,8 +743,9 @@
             <p>
               Press jobs run on open-source tools: OCRmyPDF and Tesseract for
               searchable PDFs; Docling, pandas, and openpyxl for table extraction;
-              Ghostscript for compression; pdf2docx for Word output; qpdf and
-              Poppler for open-with-password, flatten, and page images; pypdf and Pillow for
+              Ghostscript for compression, PDF/A, and grayscale; pdf2docx for Word
+              output; qpdf for repair, protect, open-with-password, and flatten;
+              Poppler for page images, embedded images, and text; pypdf and Pillow for
               PDF and image handling; FastAPI and Redis Queue for the API and
               queue. On-device jobs use pdf-lib in this tab.
             </p>

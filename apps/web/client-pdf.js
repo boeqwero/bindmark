@@ -253,6 +253,96 @@
     return savePdf(out, "images.pdf");
   }
 
+  async function reverse(files, options) {
+    const src = await loadPdf(files[0]);
+    const count = src.getPageCount();
+    if (count < 2) throw new Error("This PDF has only one page.");
+    await report(options, 1, 2, "Reversing pages");
+    const out = await PDFDocument.create();
+    const order = Array.from({ length: count }, (_, i) => count - 1 - i);
+    const copied = await out.copyPages(src, order);
+    copied.forEach((page) => out.addPage(page));
+    await report(options, 2, 2, "Writing PDF");
+    return savePdf(out, "reversed.pdf");
+  }
+
+  async function crop(files, options) {
+    const src = await loadPdf(files[0]);
+    const margin = Math.max(0, Number.parseFloat(options.margin || "0") || 0);
+    const pagesInDoc = src.getPages();
+    if (!pagesInDoc.length) throw new Error("This PDF has no pages.");
+    await report(options, 1, 2, "Cropping pages");
+    for (const page of pagesInDoc) {
+      const box = page.getCropBox ? page.getCropBox() : page.getSize();
+      const width = box.width != null ? box.width : page.getSize().width;
+      const height = box.height != null ? box.height : page.getSize().height;
+      const x = box.x || 0;
+      const y = box.y || 0;
+      const nextW = width - margin * 2;
+      const nextH = height - margin * 2;
+      if (nextW < 36 || nextH < 36) {
+        throw new Error("That crop would leave a page smaller than half an inch.");
+      }
+      page.setCropBox(x + margin, y + margin, nextW, nextH);
+    }
+    await report(options, 2, 2, "Writing PDF");
+    return savePdf(src, margin ? "cropped.pdf" : "copy.pdf");
+  }
+
+  function sizeLine(page) {
+    const { width, height } = page.getSize();
+    return `${Math.round(width)}×${Math.round(height)} pt`;
+  }
+
+  async function compare(files, options) {
+    if (files.length < 2) throw new Error("Compare needs two PDFs.");
+    await report(options, 1, 3, "Reading first PDF");
+    const left = await loadPdf(files[0]);
+    await report(options, 2, 3, "Reading second PDF");
+    const right = await loadPdf(files[1]);
+    const leftPages = left.getPages();
+    const rightPages = right.getPages();
+    const out = await PDFDocument.create();
+    const page = out.addPage([612, 792]);
+    const font = await out.embedFont(StandardFonts.Helvetica);
+    const bold = await out.embedFont(StandardFonts.HelveticaBold);
+    let y = 740;
+    const write = (text, face, size) => {
+      page.drawText(text, { x: 48, y, size, font: face, color: rgb(0.12, 0.09, 0.07) });
+      y -= size + 8;
+    };
+    write("Bindmark compare ticket", bold, 18);
+    write("On this device. Nothing was uploaded.", font, 10);
+    y -= 8;
+    write(`A  ${files[0].name}`, bold, 11);
+    write(`    ${leftPages.length} page${leftPages.length === 1 ? "" : "s"}  ·  ${sizeLine(leftPages[0] || { getSize: () => ({ width: 0, height: 0 }) })}`, font, 10);
+    write(`B  ${files[1].name}`, bold, 11);
+    write(`    ${rightPages.length} page${rightPages.length === 1 ? "" : "s"}  ·  ${sizeLine(rightPages[0] || { getSize: () => ({ width: 0, height: 0 }) })}`, font, 10);
+    y -= 6;
+    if (leftPages.length !== rightPages.length) {
+      write(`Page counts differ by ${Math.abs(leftPages.length - rightPages.length)}.`, font, 11);
+    } else {
+      write("Page counts match.", font, 11);
+    }
+    const n = Math.min(leftPages.length, rightPages.length, 24);
+    let mismatch = 0;
+    for (let i = 0; i < n; i += 1) {
+      const a = leftPages[i].getSize();
+      const b = rightPages[i].getSize();
+      if (Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1) mismatch += 1;
+    }
+    write(
+      mismatch
+        ? `${mismatch} of the first ${n} pages have different page boxes.`
+        : `The first ${n} page boxes match.`,
+      font,
+      11,
+    );
+    write("This is a box and count check, not a pixel or text diff.", font, 10);
+    await report(options, 3, 3, "Writing report");
+    return savePdf(out, "compare.pdf");
+  }
+
   root.BindmarkPdf = {
     pagesIn,
     async run(kind, files, options) {
@@ -264,6 +354,9 @@
       if (kind === "pages") return pages(list, opts);
       if (kind === "stamp") return stamp(list, opts);
       if (kind === "images" || kind === "img2pdf") return imagesToPdf(list, opts);
+      if (kind === "reverse") return reverse(list, opts);
+      if (kind === "crop") return crop(list, opts);
+      if (kind === "compare") return compare(list, opts);
       throw new Error("Unknown on-device job.");
     },
   };

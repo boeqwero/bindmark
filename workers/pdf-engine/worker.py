@@ -12,10 +12,16 @@ from redis import Redis
 from runners import (
     run_compress,
     run_docx,
+    run_extractimg,
     run_flatten,
+    run_grayscale,
     run_images,
     run_ocr,
+    run_pdfa,
+    run_protect,
+    run_repair,
     run_tables,
+    run_text,
     run_unlock,
 )
 from runners.common import EngineError, assert_page_cap
@@ -31,6 +37,12 @@ TIMEOUTS = {
     "images": 90,
     "unlock": 60,
     "flatten": 90,
+    "repair": 60,
+    "pdfa": 90,
+    "grayscale": 90,
+    "extractimg": 90,
+    "text": 60,
+    "protect": 60,
 }
 
 RUNNERS = {
@@ -41,6 +53,12 @@ RUNNERS = {
     "images": run_images,
     "unlock": run_unlock,
     "flatten": run_flatten,
+    "repair": run_repair,
+    "pdfa": run_pdfa,
+    "grayscale": run_grayscale,
+    "extractimg": run_extractimg,
+    "text": run_text,
+    "protect": run_protect,
 }
 
 

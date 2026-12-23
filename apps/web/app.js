@@ -67,6 +67,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Runs in this tab",
     berth: "device",
+    station: "bindery",
     multiple: true,
     heading: "Attach PDFs",
     lead: "Drop PDFs here",
@@ -82,6 +83,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Runs in this tab",
     berth: "device",
+    station: "bindery",
   },
   pages: {
     name: "Rotate, reorder, delete",
@@ -94,6 +96,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Runs in this tab",
     berth: "device",
+    station: "bindery",
   },
   stamp: {
     name: "Watermark, numbers, Bates",
@@ -106,6 +109,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Runs in this tab",
     berth: "device",
+    station: "finish",
   },
   img2pdf: {
     name: "Images to PDF",
@@ -118,9 +122,52 @@ const JOBS = {
     extensions: [".jpg", ".jpeg", ".png", ".webp"],
     limitText: "Runs in this tab",
     berth: "device",
+    station: "convert",
     multiple: true,
     heading: "Attach images",
     lead: "Drop images here",
+  },
+  reverse: {
+    name: "Reverse pages",
+    blurb: "Last page first. Stays in this tab.",
+    run: "Reverse this PDF",
+    result: "The same PDF with pages in reverse order",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+  },
+  crop: {
+    name: "Crop margins",
+    blurb: "Trim the same margin from every page, in this tab.",
+    run: "Crop this PDF",
+    result: "A PDF with tighter crop boxes",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+  },
+  compare: {
+    name: "Compare PDFs",
+    blurb: "Page counts and page boxes. Not a pixel or text diff.",
+    run: "Compare these PDFs",
+    result: "A one-page ticket with counts and box mismatches",
+    accepts: "Two PDFs",
+    hint: "PDF only. Attach two files.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    multiple: true,
+    heading: "Attach two PDFs",
+    lead: "Drop two PDFs here",
   },
   ocr: {
     name: "Searchable PDF",
@@ -134,6 +181,7 @@ const JOBS = {
     extensions: [".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"],
     limitText: "Up to 5 minutes",
     berth: "press",
+    station: "press",
     disclaimer:
       "Tesseract can misread names, numbers, and layout. Check the text layer before you rely on it.",
   },
@@ -149,6 +197,7 @@ const JOBS = {
     extensions: [".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"],
     limitText: "Up to 5 minutes",
     berth: "press",
+    station: "convert",
     disclaimer:
       "Docling can miss cells or invent structure on messy scans. Check the spreadsheet against the page.",
   },
@@ -163,6 +212,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Up to 90 seconds",
     berth: "press",
+    station: "press",
   },
   docx: {
     name: "PDF to Word",
@@ -175,6 +225,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Up to 2 minutes",
     berth: "press",
+    station: "convert",
   },
   images: {
     name: "PDF to images",
@@ -187,6 +238,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Up to 90 seconds",
     berth: "press",
+    station: "convert",
   },
   unlock: {
     name: "Open with password",
@@ -199,6 +251,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Up to 60 seconds",
     berth: "press",
+    station: "vault",
   },
   flatten: {
     name: "Flatten annotations",
@@ -211,6 +264,85 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Up to 90 seconds",
     berth: "press",
+    station: "vault",
+  },
+  repair: {
+    name: "Repair PDF",
+    blurb: "qpdf rewrites a damaged file. Ghostscript is the fallback.",
+    run: "Repair this PDF",
+    result: "A rewritten PDF, if the objects can be recovered",
+    accepts: "PDF only",
+    hint: "PDF only. Check the pages after.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 60 seconds",
+    berth: "press",
+    station: "press",
+  },
+  pdfa: {
+    name: "PDF to PDF/A",
+    blurb: "Ghostscript PDF/A-2b for long-term copies. Not a certified archive deposit.",
+    run: "Make PDF/A",
+    result: "A PDF/A-2b file from Ghostscript",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 90 seconds",
+    berth: "press",
+    station: "press",
+  },
+  grayscale: {
+    name: "Grayscale",
+    blurb: "Convert color to gray with Ghostscript.",
+    run: "Make grayscale",
+    result: "A gray PDF",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 90 seconds",
+    berth: "press",
+    station: "finish",
+  },
+  extractimg: {
+    name: "Extract images",
+    blurb: "Pull embedded pictures with Poppler. Not a photo of each page.",
+    run: "Extract images",
+    result: "A zip of embedded images",
+    accepts: "PDF only",
+    hint: "PDF only. Vector-only pages yield nothing.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 90 seconds",
+    berth: "press",
+    station: "convert",
+  },
+  text: {
+    name: "PDF to text",
+    blurb: "Poppler text and a Markdown view. Scans need OCR first.",
+    run: "Extract text",
+    result: "A zip with document.txt and document.md",
+    accepts: "PDF only",
+    hint: "PDF only. Scanned files should be made searchable first.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 60 seconds",
+    berth: "press",
+    station: "convert",
+  },
+  protect: {
+    name: "Protect PDF",
+    blurb: "Lock with a password you choose. AES-256 via qpdf. Bindmark will not keep it.",
+    run: "Lock this PDF",
+    result: "An encrypted PDF that needs that password to open",
+    accepts: "PDF only",
+    hint: "PDF only. You must set a password.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 60 seconds",
+    berth: "press",
+    station: "vault",
   },
 };
 
@@ -518,9 +650,8 @@ function primaryFile() {
 }
 
 function pdfNeeded(kind) {
-  return ["compress", "docx", "images", "unlock", "flatten", "merge", "split", "pages", "stamp"].includes(
-    kind,
-  );
+  const job = JOBS[kind];
+  return !!(job && job.extensions && job.extensions.length === 1 && job.extensions[0] === ".pdf");
 }
 
 function validateFiles(files, kind) {
@@ -528,6 +659,7 @@ function validateFiles(files, kind) {
   if (!files.length) return "Choose a file first.";
   if (job.multiple) {
     if (kind === "merge" && files.length < 2) return "Merge needs at least two PDFs.";
+    if (kind === "compare" && files.length < 2) return "Compare needs two PDFs.";
   } else if (files.length > 1) {
     return "This job takes one file.";
   }
@@ -816,6 +948,24 @@ function runningLine(job) {
       return "Drawing the stamp on each page.";
     case "img2pdf":
       return "Placing each image on its own page.";
+    case "reverse":
+      return "Reversing page order in this tab.";
+    case "crop":
+      return "Tightening crop boxes on each page.";
+    case "compare":
+      return "Comparing page counts and page boxes.";
+    case "repair":
+      return "Rewriting the PDF with qpdf.";
+    case "pdfa":
+      return "Writing PDF/A-2b with Ghostscript.";
+    case "grayscale":
+      return "Converting color to gray with Ghostscript.";
+    case "extractimg":
+      return "Pulling embedded images with Poppler.";
+    case "text":
+      return "Extracting text with Poppler.";
+    case "protect":
+      return "Encrypting the PDF with the password you set.";
     default:
       return "Working on your file.";
   }
@@ -1142,7 +1292,20 @@ function syncKind() {
   pagesOptions.hidden = kind !== "pages";
   stampOptions.hidden = kind !== "stamp";
   rasterOptions.hidden = kind !== "images";
-  unlockOptions.hidden = kind !== "unlock";
+  unlockOptions.hidden = kind !== "unlock" && kind !== "protect";
+  const cropOptions = document.getElementById("crop-options");
+  if (cropOptions) cropOptions.hidden = kind !== "crop";
+  const passwordLabel = document.getElementById("password-heading");
+  const passwordHint = document.getElementById("password-hint");
+  if (passwordLabel) {
+    passwordLabel.textContent = kind === "protect" ? "New password" : "PDF password";
+  }
+  if (passwordHint) {
+    passwordHint.textContent =
+      kind === "protect"
+        ? "Used once on the press to lock the file, then deleted. Keep a copy. Bindmark cannot recover it."
+        : "Used once on the press, written to a short-lived file next to the job, then deleted. Bindmark will not try other passwords.";
+  }
   if (accuracyNote) {
     accuracyNote.textContent = job.disclaimer || "";
     accuracyNote.hidden = !job.disclaimer;
@@ -1315,6 +1478,10 @@ function deviceOptions(kind) {
       batesStart: document.getElementById("bates-start").value,
     };
   }
+  if (kind === "crop") {
+    const margin = form.querySelector('input[name="margin"]:checked');
+    return { margin: margin ? margin.value : "0" };
+  }
   return {};
 }
 
@@ -1393,6 +1560,16 @@ function startJob() {
     return;
   }
 
+  if (kind === "protect") {
+    const secret = document.getElementById("pdf-password");
+    if (!secret || !secret.value.trim()) {
+      state.fileError = "Set a password to lock this PDF.";
+      syncFileUI();
+      announce(state.fileError);
+      return;
+    }
+  }
+
   if (JOBS[kind].berth === "device") {
     startDeviceJob(kind);
     return;
@@ -1416,7 +1593,7 @@ function startJob() {
     data.set("dpi", dpi ? dpi.value : "110");
     data.set("fmt", document.getElementById("img-fmt").value || "png");
   }
-  if (kind === "unlock") {
+  if (kind === "unlock" || kind === "protect") {
     data.set("password", document.getElementById("pdf-password").value || "");
   }
 
@@ -2008,7 +2185,36 @@ async function loadLimits() {
   }
 }
 
+function applyStation(station) {
+  const next = station || "all";
+  document.querySelectorAll("[data-station-tab]").forEach((btn) => {
+    const on = btn.dataset.stationTab === next;
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+    btn.classList.toggle("is-active", on);
+  });
+  document.querySelectorAll(".job").forEach((row) => {
+    const input = row.querySelector('input[name="kind"]');
+    const job = input && JOBS[input.value];
+    row.hidden = !(next === "all" || (job && job.station === next));
+  });
+  document.querySelectorAll(".jobs").forEach((group) => {
+    group.hidden = ![...group.querySelectorAll(".job")].some((row) => !row.hidden);
+  });
+}
+
+function initStations() {
+  const nav = document.getElementById("stations");
+  if (!nav) return;
+  nav.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-station-tab]");
+    if (!btn) return;
+    applyStation(btn.dataset.stationTab);
+  });
+  applyStation("all");
+}
+
 initTheme();
+initStations();
 initInfoDialog();
 syncLimitsCopy();
 syncKind();

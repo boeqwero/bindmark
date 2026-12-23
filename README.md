@@ -4,7 +4,7 @@ Zero-paywall PDF jobs. Display name is Bindmark. The GitHub repository, Cloudfla
 
 On this device (no upload):
 
-1. **Merge PDFs** and **split or extract** pages.
+1. **Merge, split, reverse, crop, compare** PDFs.
 2. **Rotate, reorder, delete** pages.
 3. **Watermark, page numbers, Bates** stamp.
 4. **Images to PDF** (JPEG, PNG, WebP).
@@ -16,8 +16,12 @@ On the press (queued, then deleted):
 3. **Smart compression**: Ghostscript presets (email / balanced / print). No watermark.
 4. **PDF to Word**: pdf2docx, with an honest status when the file looks scanned.
 5. **PDF to images**: Poppler page export, 72–150 dpi, zip.
-6. **Open with password**: qpdf decrypts only with the password you already have. Bindmark does not guess or crack.
-7. **Flatten annotations**: qpdf, Ghostscript fallback.
+6. **Extract images** and **PDF to text**: Poppler `pdfimages` / `pdftotext`.
+7. **Repair** (qpdf, Ghostscript fallback), **PDF/A-2b**, and **grayscale**.
+8. **Open with password** / **Protect PDF**: qpdf decrypts or encrypts only with the password you supply. Bindmark does not guess or crack.
+9. **Flatten annotations**: qpdf, Ghostscript fallback.
+
+Not in this release: Word/PowerPoint/Excel to PDF (LibreOffice is too heavy for this host), HTML to PDF, e-sign, fillable forms, a full page editor, AI summarize/translate.
 
 Press files are deleted on download or after 15 minutes. Recent job kinds stay in this browser only.
 
@@ -36,10 +40,10 @@ deploy/             compose, resource caps, cloudflared example
 - Page cap: 200 (press PDFs)
 - Queue depth: 8
 - Per-IP: 8 press jobs per hour, 1 running job
-- Job timeouts: OCR/tables 5 min, Word 2 min, compress/images/flatten 90 s, unlock 60 s
+- Job timeouts: OCR/tables 5 min, Word 2 min, compress/images/flatten/pdfa/grayscale/extractimg 90 s, unlock/repair/text/protect 60 s
+- Light kinds (compress, images, unlock, flatten, repair, pdfa, grayscale, extractimg, text, protect) retry once
 - OCR uses 4 Tesseract jobs and skips extra PDF optimize so the text layer lands sooner
 - On-device jobs yield to the tab while they run and save with object streams
-- Light kinds (compress, images, unlock, flatten) retry once on a transient queue failure
 - Bind: `127.0.0.1:8088` (raw ports stay closed)
 - Worker concurrency: 1 (8 GB / 4 CPU cap on Ubuntu 20.04 cgroup v1)
 
