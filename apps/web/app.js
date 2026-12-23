@@ -2334,6 +2334,60 @@ function showWorkspace(kind) {
   work.scrollIntoView({ block: "start" });
 }
 
+const TOOL_ICONS = {
+  merge:
+    '<rect x="5" y="6" width="12" height="16" rx="1"/><rect x="15" y="10" width="12" height="16" rx="1"/><path d="M11 14h8"/>',
+  split:
+    '<rect x="6" y="6" width="20" height="20" rx="1"/><path d="M16 6v20M10 16h12"/>',
+  pages:
+    '<rect x="7" y="5" width="13" height="17" rx="1"/><path d="M11 10h5M11 14h5M20 11l4 4-4 4"/>',
+  reverse:
+    '<path d="M8 10h16M8 16h16M8 22h10"/><path d="M22 19l4 3-4 3"/>',
+  crop:
+    '<path d="M8 4v16h16"/><path d="M4 8h16v16"/><rect x="8" y="8" width="12" height="12"/>',
+  compare:
+    '<rect x="4" y="7" width="11" height="18" rx="1"/><rect x="17" y="7" width="11" height="18" rx="1"/><path d="M15 16h2"/>',
+  stamp:
+    '<rect x="6" y="8" width="20" height="16" rx="1"/><path d="M10 16h12M10 20h8" transform="rotate(-18 16 16)"/>',
+  img2pdf:
+    '<rect x="5" y="8" width="14" height="14" rx="1"/><path d="M8 18l3-4 3 3 2-2 3 4"/><rect x="16" y="5" width="11" height="14" rx="1"/>',
+  ocr:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M11 11h10M11 16h10M11 21h6"/>',
+  tables:
+    '<rect x="6" y="7" width="20" height="18" rx="1"/><path d="M6 13h20M6 19h20M13 7v18M19 7v18"/>',
+  compress:
+    '<rect x="8" y="5" width="16" height="22" rx="1"/><path d="M12 14h8M16 10v8"/>',
+  docx:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M11 12h10M11 16h8M11 20h6"/>',
+  images:
+    '<rect x="5" y="8" width="22" height="16" rx="1"/><circle cx="12" cy="14" r="2"/><path d="M8 20l5-5 4 4 3-3 4 4"/>',
+  extractimg:
+    '<rect x="6" y="8" width="14" height="14" rx="1"/><path d="M18 12h8v12H10v-4"/><path d="M22 16l4 4-4 4"/>',
+  text:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M11 11h10M11 16h10M11 21h7"/>',
+  repair:
+    '<rect x="7" y="6" width="18" height="20" rx="1"/><path d="M12 16l3 3 6-7"/>',
+  pdfa:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M11 22V10h4a3 3 0 0 1 0 6h-4"/>',
+  grayscale:
+    '<circle cx="12" cy="16" r="6"/><circle cx="20" cy="16" r="6" fill="currentColor" opacity=".35"/>',
+  unlock:
+    '<rect x="9" y="14" width="14" height="10" rx="1"/><path d="M12 14V10a4 4 0 0 1 8 0"/>',
+  protect:
+    '<rect x="9" y="14" width="14" height="10" rx="1"/><path d="M12 14V10a4 4 0 0 1 8 0v4"/>',
+  flatten:
+    '<rect x="6" y="8" width="20" height="6" rx="1"/><rect x="6" y="16" width="20" height="8" rx="1"/>',
+  office:
+    '<rect x="6" y="7" width="20" height="18" rx="1"/><path d="M10 12h12M10 16h12M10 20h8"/>',
+  pptx:
+    '<rect x="5" y="8" width="22" height="14" rx="1"/><path d="M12 12l8 3-8 3z"/>',
+};
+
+function toolIcon(kind) {
+  const inner = TOOL_ICONS[kind] || TOOL_ICONS.ocr;
+  return `<svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+
 function renderCatalog() {
   const grid = document.getElementById("tool-grid");
   if (!grid) return;
@@ -2345,7 +2399,8 @@ function renderCatalog() {
     btn.className = "tool-card";
     btn.dataset.kind = kind;
     btn.dataset.berth = job.berth;
-    btn.innerHTML = `<span class="tool-mark" aria-hidden="true"></span><strong>${escapeHtml(job.name)}</strong><span>${escapeHtml(job.blurb)}</span>`;
+    const where = job.berth === "device" ? "This device" : "The press";
+    btn.innerHTML = `<span class="tool-mark" aria-hidden="true">${toolIcon(kind)}</span><span class="tool-card-copy"><strong>${escapeHtml(job.name)}</strong><span>${escapeHtml(job.blurb)}</span><span class="exec-badge is-${job.berth === "device" ? "local" : "edge"}">${where}</span></span>`;
     btn.addEventListener("click", () => {
       showWorkspace(kind);
       history.replaceState(null, "", `#/${kind}`);
@@ -2354,10 +2409,37 @@ function renderCatalog() {
   });
 }
 
+function decorateJobIcons() {
+  document.querySelectorAll(".job").forEach((row) => {
+    const input = row.querySelector('input[name="kind"]');
+    if (!input || row.querySelector(".tool-mark")) return;
+    const mark = document.createElement("span");
+    mark.className = "tool-mark job-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = toolIcon(input.value);
+    row.insertBefore(mark, row.querySelector(".job-body"));
+  });
+}
+
 function initCatalog() {
   renderCatalog();
+  decorateJobIcons();
   const back = document.getElementById("ws-back");
   if (back) back.addEventListener("click", showCatalog);
+  const brand = document.getElementById("brand-home");
+  if (brand) {
+    brand.addEventListener("click", (event) => {
+      event.preventDefault();
+      applyStation("all");
+      showCatalog();
+    });
+  }
+  document.querySelectorAll(".mast-nav [data-station-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyStation(btn.dataset.stationTab);
+      showCatalog();
+    });
+  });
   const hash = location.hash.replace(/^#\/?/, "");
   if (hash && JOBS[hash]) showWorkspace(hash);
   else showCatalog();
@@ -2389,7 +2471,7 @@ function initCmdk() {
     list.innerHTML = keys
       .map(
         (kind, i) =>
-          `<li><button type="button" class="${i === active ? "is-active" : ""}" data-kind="${kind}">${escapeHtml(JOBS[kind].name)}</button></li>`,
+          `<li><button type="button" class="${i === active ? "is-active" : ""}" data-kind="${kind}"><span class="tool-mark">${toolIcon(kind)}</span>${escapeHtml(JOBS[kind].name)}</button></li>`,
       )
       .join("");
   }

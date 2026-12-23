@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta id="theme-color-light" name="theme-color" content="#f3ead8" media="(prefers-color-scheme: light)" />
-    <meta id="theme-color-dark" name="theme-color" content="#171310" media="(prefers-color-scheme: dark)" />
+    <meta id="theme-color-light" name="theme-color" content="#f4eee3" media="(prefers-color-scheme: light)" />
+    <meta id="theme-color-dark" name="theme-color" content="#14110e" media="(prefers-color-scheme: dark)" />
     <title>Bindmark: PDF jobs on this device and on the press</title>
     <meta
       name="description"
@@ -29,48 +29,23 @@
     <div id="cmdk" class="cmdk" hidden>
       <div class="cmdk-panel" role="dialog" aria-modal="true" aria-labelledby="cmdk-label">
         <p id="cmdk-label" class="sr-only">Search tools</p>
-        <input id="cmdk-input" class="cmdk-input" type="search" placeholder="Search tools" autocomplete="off" />
+        <input id="cmdk-input" class="cmdk-input" type="search" placeholder="Search tools and jobs" autocomplete="off" />
         <ul id="cmdk-list" class="cmdk-list" role="listbox"></ul>
       </div>
     </div>
-    <section id="catalog" class="catalog">
-      <div class="catalog-inner">
-        <p class="catalog-kicker">Bindmark</p>
-        <h2 class="catalog-title">PDF tools that finish the file.</h2>
-        <p class="catalog-lede">
-          Desk jobs stay in this tab. Press jobs delete the file after download.
-          No purple. No blobs. One vermilion action.
-        </p>
-        <div class="catalog-search">
-          <button type="button" id="cmdk-open" class="search-open">
-            Search tools
-            <kbd>Ctrl</kbd><kbd>K</kbd>
-          </button>
-        </div>
-        <div id="stations" class="pills" role="tablist" aria-label="Tool categories">
-          <button type="button" class="pill is-active" data-station-tab="all" role="tab" aria-selected="true">All</button>
-          <button type="button" class="pill" data-station-tab="bindery" role="tab" aria-selected="false">Organize</button>
-          <button type="button" class="pill" data-station-tab="press" role="tab" aria-selected="false">Optimize</button>
-          <button type="button" class="pill" data-station-tab="convert" role="tab" aria-selected="false">Convert</button>
-          <button type="button" class="pill" data-station-tab="finish" role="tab" aria-selected="false">Edit</button>
-          <button type="button" class="pill" data-station-tab="vault" role="tab" aria-selected="false">Security</button>
-        </div>
-        <div id="tool-grid" class="tool-grid"></div>
-      </div>
-    </section>
-    <header class="mast">
-      <div class="mast-bar">
+    <div class="topbar">
+      <header class="mast site-header">
         <h1 class="mark">
-          <span class="mark-lockup">
+          <a class="mark-lockup brand" href="#catalog" id="brand-home">
             <svg
               class="mark-logo"
               viewBox="0 0 32 32"
-              width="38"
-              height="38"
+              width="32"
+              height="32"
               aria-hidden="true"
               focusable="false"
             >
-              <rect class="logo-tile" width="32" height="32" rx="7" />
+              <rect class="logo-tile" width="32" height="32" />
               <path
                 class="logo-sheet"
                 d="M9 6h9l5 5v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"
@@ -90,46 +65,80 @@
               <circle class="logo-dot" cx="23" cy="23" r="2.2" />
             </svg>
             <span class="mark-text">Bindmark</span>
-          </span>
+          </a>
         </h1>
-        <button
-          type="button"
-          id="theme-toggle"
-          class="theme-toggle"
-          aria-label="Switch to dark theme"
-          title="Switch to dark theme"
-        >
-          <svg
-            class="theme-icon theme-icon--moon"
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            aria-hidden="true"
-            focusable="false"
+        <nav class="mast-nav" aria-label="Stations">
+          <button type="button" class="nav-link" data-station-tab="bindery">Organize</button>
+          <button type="button" class="nav-link" data-station-tab="convert">Convert</button>
+          <button type="button" class="nav-link" data-station-tab="press">Optimize</button>
+          <button type="button" class="nav-link" data-station-tab="vault">Security</button>
+        </nav>
+        <div class="header-tools">
+          <button type="button" id="cmdk-open" class="search-open">
+            Search tools
+            <kbd>Ctrl</kbd><kbd>K</kbd>
+          </button>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-toggle"
+            aria-label="Switch to dark theme"
+            title="Switch to dark theme"
           >
-            <path d="M20.5 14.5A7.5 7.5 0 0 1 9.5 3.5a8 8 0 1 0 11 11Z" />
-          </svg>
-          <svg
-            class="theme-icon theme-icon--sun"
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <circle cx="12" cy="12" r="4" />
-            <path
-              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-            />
-          </svg>
-          <span id="theme-toggle-text" class="theme-toggle-text">Dark</span>
-        </button>
+            <svg
+              class="theme-icon theme-icon--moon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M20.5 14.5A7.5 7.5 0 0 1 9.5 3.5a8 8 0 1 0 11 11Z" />
+            </svg>
+            <svg
+              class="theme-icon theme-icon--sun"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
+            </svg>
+            <span id="theme-toggle-text" class="theme-toggle-text">Dark</span>
+          </button>
+        </div>
+      </header>
+    </div>
+    <section id="catalog" class="catalog">
+      <div class="catalog-inner">
+        <div class="hero-copy">
+          <h2 class="catalog-title">PDF jobs that finish the file</h2>
+          <p class="catalog-lede">
+            Desk jobs stay in this tab. Press jobs delete the file after download.
+          </p>
+          <ul class="trust">
+            <li>No account</li>
+            <li>Not stored</li>
+            <li>Deleted after download</li>
+          </ul>
+        </div>
+        <div class="directory" id="tools">
+          <div id="stations" class="directory-index" role="tablist" aria-label="Tool categories">
+            <button type="button" class="is-active" data-station-tab="all" role="tab" aria-selected="true">All</button>
+            <button type="button" data-station-tab="bindery" role="tab" aria-selected="false">Organize</button>
+            <button type="button" data-station-tab="press" role="tab" aria-selected="false">Optimize</button>
+            <button type="button" data-station-tab="convert" role="tab" aria-selected="false">Convert</button>
+            <button type="button" data-station-tab="finish" role="tab" aria-selected="false">Edit</button>
+            <button type="button" data-station-tab="vault" role="tab" aria-selected="false">Security</button>
+          </div>
+          <div id="tool-grid" class="tool-grid"></div>
+        </div>
       </div>
-      <p class="lede">
-        A print-shop bench for PDF work. Bindery jobs stay in this tab. The press
-        (OCR, Ghostscript, qpdf, Word) deletes the file after download.
-      </p>
-    </header>
+    </section>
     <main id="work" class="work workspace" hidden>
       <div class="ws-bar">
         <button type="button" id="ws-back" class="ghost">All tools</button>
@@ -142,7 +151,7 @@
             <h2 id="jobs-heading" class="section-title">Choose a job</h2>
           </div>
           <div class="switcher" role="group" aria-label="Bindmark tools">
-            <div id="stations" class="stations" role="tablist" aria-label="Shop stations">
+            <div id="job-stations" class="stations" role="tablist" aria-label="Shop stations">
               <button type="button" class="station-tab is-active" data-station-tab="all" role="tab" aria-selected="true">All</button>
               <button type="button" class="station-tab" data-station-tab="bindery" role="tab" aria-selected="false">Bindery</button>
               <button type="button" class="station-tab" data-station-tab="convert" role="tab" aria-selected="false">Convert</button>
