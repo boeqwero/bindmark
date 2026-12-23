@@ -25,7 +25,20 @@ def max_pages() -> int:
 
 
 def page_count(path: Path) -> int:
-    proc = run_cmd(["qpdf", "--show-npages", str(path)], timeout=20)
+    try:
+        proc = subprocess.run(
+            ["qpdf", "--show-npages", str(path)],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise EngineError("could not read page count") from exc
+    # qpdf uses exit 3 for warnings while still printing the page count.
+    if proc.returncode not in {0, 3}:
+        err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()
+        raise EngineError(err[-1200:] if err else "could not read page count")
     try:
         return int((proc.stdout or "0").strip().split()[0])
     except (TypeError, ValueError) as exc:
