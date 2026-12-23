@@ -2816,3 +2816,72 @@ body {
   margin: 0.4rem 0 0;
   color: var(--mute);
 }
+
+.legal-page {
+  width: min(100% - 2rem, 42rem);
+  margin: 2rem auto 3rem;
+}
+
+.legal-page h1 {
+  margin: 0 0 1rem;
+  letter-spacing: -0.03em;
+}
+
+.legal-page .crumb {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  color: var(--mute);
+}
+
+.legal-page p {
+  margin: 0 0 0.9rem;
+  max-width: 42rem;
+}
+
+.colophon-site {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100% - 2rem, 70rem);
+  margin: 0 auto 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.footer-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2rem;
+}
+
+.footer-cols h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.footer-cols ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-cols a {
+  display: inline-block;
+  min-height: 2rem;
+  color: var(--mute);
+  text-decoration: none;
+}
+
+.footer-cols a:hover {
+  color: var(--ink);
+}
+
+.colophon-note a {
+  color: var(--mute);
+}
+
+@media (max-width: 40rem) {
+  .footer-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

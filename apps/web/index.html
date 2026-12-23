@@ -824,14 +824,33 @@
         <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
       </aside>
     </main>
-    <footer class="colophon">
+    <footer class="colophon colophon-site">
       <p class="colophon-mark">Bindmark. Philimon Qwero. MIT.</p>
-      <nav class="footer-min" aria-label="Site">
-        <a href="#privacy" data-info-link="privacy">Privacy</a>
-        <a href="#terms" data-info-link="terms">Terms</a>
-        <a href="#credits" data-info-link="credits">Open source credits</a>
-        <a href="https://github.com/boeqwero/pdf-paywall-free" rel="noopener noreferrer">GitHub</a>
-      </nav>
+      <div class="footer-cols">
+        <nav aria-labelledby="footer-data">
+          <h2 id="footer-data">Data and transparency</h2>
+          <ul>
+            <li><a href="/how-we-handle-your-data/">How we handle your data</a></li>
+            <li><a href="/privacy/">Privacy policy</a></li>
+            <li><a href="/cookies/">Cookie policy</a></li>
+            <li><a href="/credits/">Credits</a></li>
+            <li><a href="/editorial-policy/">Editorial policy</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-legal">
+          <h2 id="footer-legal">Legal</h2>
+          <ul>
+            <li><a href="/about-packetreef/">About PacketReef</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/terms/">Terms of use</a></li>
+            <li><a href="/disclaimer/">Disclaimer</a></li>
+            <li><a href="/accessibility/">Accessibility</a></li>
+            <li><a href="/acceptable-use/">Acceptable use</a></li>
+            <li><a href="/report-abuse/">Report abuse</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="colophon-note"><a href="https://github.com/boeqwero/pdf-paywall-free" rel="noopener noreferrer">GitHub</a></p>
     </footer>
 
     <dialog id="info-dialog" class="info-dialog" aria-labelledby="info-title">

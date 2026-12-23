@@ -209,10 +209,26 @@ export function robotsTxt(origin: string): string {
   ].join("\n");
 }
 
+export const LEGAL_SLUGS = [
+  "how-we-handle-your-data",
+  "privacy",
+  "cookies",
+  "credits",
+  "editorial-policy",
+  "about-packetreef",
+  "contact",
+  "terms",
+  "disclaimer",
+  "accessibility",
+  "acceptable-use",
+  "report-abuse",
+] as const;
+
 export function sitemapXml(origin: string): string {
   const urls = [
     { loc: `${origin}/`, priority: "1.0" },
     ...TOOLS.map((tool) => ({ loc: `${origin}/${tool.slug}`, priority: "0.8" })),
+    ...LEGAL_SLUGS.map((slug) => ({ loc: `${origin}/${slug}/`, priority: "0.4" })),
   ];
   const body = urls
     .map(
