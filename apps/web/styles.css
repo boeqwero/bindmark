@@ -313,20 +313,20 @@ select:focus-visible {
 }
 
 .logo-tile {
-  fill: var(--ink);
+  fill: #1a1612;
 }
 
 .logo-sheet {
-  fill: var(--paper);
+  fill: #f3ead8;
 }
 
 .logo-stroke {
   fill: none;
-  stroke: var(--ink);
+  stroke: #1a1612;
 }
 
 .logo-dot {
-  fill: var(--accent);
+  fill: #9e2f16;
 }
 
 .theme-toggle {
