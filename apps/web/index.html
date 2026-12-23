@@ -3,75 +3,133 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
     <title>PDFPaywallFree: OCR, tables, compress, Word</title>
     <meta
       name="description"
-      content="Searchable PDFs, table extraction to Excel and CSV, Ghostscript compression, and PDF to Word. Files are deleted after download or 15 minutes."
+      content="Searchable PDFs, table extraction to Excel and CSV, Ghostscript compression, and PDF to Word. Files are deleted after download or within 15 minutes."
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <a class="skip" href="#work">Skip to tools</a>
     <header class="mast">
-      <p class="mark">PDFPaywallFree</p>
+      <h1 class="mark">PDFPaywallFree</h1>
       <p class="lede">
-        Four PDF jobs other sites keep behind a subscription. Your file is
-        deleted when you download it, or after 15 minutes.
+        Four PDF jobs other sites keep behind a subscription. No account, no
+        ads, no archive.
       </p>
     </header>
     <main id="work" class="work">
       <form id="job-form" class="docket" novalidate>
-        <fieldset class="jobs">
-          <legend>Job</legend>
-          <label class="job">
-            <input type="radio" name="kind" value="ocr" checked />
-            <span>
-              <strong>Searchable PDF</strong>
-              Scanned PDF or photo. Tesseract writes a text layer you can select
-              and search.
-            </span>
-          </label>
-          <label class="job">
-            <input type="radio" name="kind" value="tables" />
-            <span>
-              <strong>Tables to Excel and CSV</strong>
-              Receipts, statements, and scanned tables. You get both formats in
-              a zip.
-            </span>
-          </label>
-          <label class="job">
-            <input type="radio" name="kind" value="compress" />
-            <span>
-              <strong>Smart compression</strong>
-              Email, balanced, or print. Ghostscript, no watermark, no extra
-              blur preset.
-            </span>
-          </label>
-          <label class="job">
-            <input type="radio" name="kind" value="docx" />
-            <span>
-              <strong>PDF to Word</strong>
-              Digital PDFs become .docx. Scanned files get a warning; OCR them
-              first.
-            </span>
-          </label>
-        </fieldset>
+        <section class="panel" aria-labelledby="jobs-heading">
+          <div class="panel-head">
+            <h2 id="jobs-heading" class="section-title">Choose a job</h2>
+          </div>
+          <fieldset class="jobs">
+            <legend class="sr-only">Job</legend>
+            <label class="job">
+              <input type="radio" name="kind" value="ocr" checked />
+              <span class="job-body">
+                <strong>Searchable PDF</strong>
+                <span class="job-desc">
+                  Scanned PDF or photo. Tesseract writes a text layer you can
+                  select and search.
+                </span>
+              </span>
+            </label>
+            <label class="job">
+              <input type="radio" name="kind" value="tables" />
+              <span class="job-body">
+                <strong>Tables to Excel and CSV</strong>
+                <span class="job-desc">
+                  Receipts, statements, and scanned tables. You get both formats
+                  in a zip.
+                </span>
+              </span>
+            </label>
+            <label class="job">
+              <input type="radio" name="kind" value="compress" />
+              <span class="job-body">
+                <strong>Smart compression</strong>
+                <span class="job-desc">
+                  Email, balanced, or print. Ghostscript, no watermark, no extra
+                  blur preset.
+                </span>
+              </span>
+            </label>
+            <label class="job">
+              <input type="radio" name="kind" value="docx" />
+              <span class="job-body">
+                <strong>PDF to Word</strong>
+                <span class="job-desc">
+                  Digital PDFs become .docx. Scanned files get a warning; OCR
+                  them first.
+                </span>
+              </span>
+            </label>
+          </fieldset>
+        </section>
 
-        <div class="stage">
-          <div class="file-block">
-            <label for="file">File</label>
+        <section class="panel" aria-labelledby="file-heading">
+          <div class="panel-head">
+            <h2 id="file-heading" class="section-title">Attach a file</h2>
+            <p class="panel-note"><span data-cap>40 MB</span> cap</p>
+          </div>
+          <div id="dropzone" class="dropzone" data-state="empty">
             <input
               id="file"
+              class="dropzone-input"
               name="file"
               type="file"
               accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff"
               required
             />
-            <p id="file-hint" class="hint">PDF, JPEG, PNG, or TIFF. 40 MB cap.</p>
+            <label for="file" id="dropzone-pick" class="dropzone-pick">
+              <svg
+                class="dropzone-icon"
+                viewBox="0 0 32 32"
+                width="34"
+                height="34"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 4h9l5 5v15a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
+                <path d="M18 4v5h5" />
+                <path d="M15 20v-7" />
+                <path d="m12 16 3-3 3 3" />
+              </svg>
+              <span class="dropzone-lead">Drop a file here</span>
+              <span class="dropzone-sub">
+                or <span class="link-like">choose one</span> from your device
+              </span>
+            </label>
+            <div id="file-card" class="file-card" hidden>
+              <span id="file-badge" class="file-badge" aria-hidden="true">PDF</span>
+              <span class="file-info">
+                <strong id="file-name" class="file-name"></strong>
+                <span id="file-meta" class="file-meta"></span>
+              </span>
+              <span class="file-actions">
+                <label for="file" class="file-action">Replace</label>
+                <button type="button" id="file-remove" class="file-action file-action--quiet">
+                  Remove
+                </button>
+              </span>
+            </div>
           </div>
+          <p id="file-hint" class="hint">PDF, JPEG, PNG, or TIFF. 40 MB cap.</p>
+          <p id="file-error" class="field-error" role="alert" hidden></p>
+        </section>
 
-          <div id="ocr-options" class="options">
-            <label for="lang">OCR languages</label>
+        <div id="ocr-options" class="panel options">
+          <h2 class="section-title">OCR options</h2>
+          <div class="field">
+            <label for="lang">Languages on the page</label>
             <select id="lang" name="lang">
               <option value="eng" selected>English</option>
               <option value="eng+fra">English + French</option>
@@ -83,40 +141,102 @@
               <option value="deu">German</option>
               <option value="spa">Spanish</option>
             </select>
-            <label class="check">
-              <input type="checkbox" id="force_ocr" name="force_ocr" value="1" />
-              Redo OCR even if the PDF already has text
+            <p class="hint">
+              Pick every language the text uses. More than one slows the job a
+              little.
+            </p>
+          </div>
+          <label class="check" id="force-ocr-label">
+            <input type="checkbox" id="force_ocr" name="force_ocr" value="1" />
+            <span>
+              <strong>Redo OCR even if the PDF already has text</strong>
+              <span class="check-note">
+                Leave off to keep an existing text layer untouched.
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div id="compress-options" class="panel options" hidden>
+          <h2 class="section-title">Compression options</h2>
+          <fieldset class="presets">
+            <legend>Preset</legend>
+            <label class="preset">
+              <input type="radio" name="preset" value="email" />
+              <span class="preset-text">
+                <strong>Email</strong>
+                <span class="preset-note">Smallest file. Fine for reading on a phone.</span>
+              </span>
+              <span class="preset-dpi">72 dpi</span>
             </label>
-          </div>
+            <label class="preset">
+              <input type="radio" name="preset" value="balanced" checked />
+              <span class="preset-text">
+                <strong>Balanced</strong>
+                <span class="preset-note">Good text and pictures for most documents.</span>
+              </span>
+              <span class="preset-dpi">150 dpi</span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="preset" value="print" />
+              <span class="preset-text">
+                <strong>Print</strong>
+                <span class="preset-note">Keeps detail for documents you will print.</span>
+              </span>
+              <span class="preset-dpi">300 dpi</span>
+            </label>
+          </fieldset>
+        </div>
 
-          <div id="compress-options" class="options" hidden>
-            <fieldset class="presets">
-              <legend>Compression preset</legend>
-              <label>
-                <input type="radio" name="preset" value="email" />
-                Email (small, 72 dpi)
-              </label>
-              <label>
-                <input type="radio" name="preset" value="balanced" checked />
-                Balanced (150 dpi)
-              </label>
-              <label>
-                <input type="radio" name="preset" value="print" />
-                Print (300 dpi)
-              </label>
-            </fieldset>
+        <div class="run-block">
+          <div class="run-row">
+            <button type="submit" id="run" class="run">Make searchable PDF</button>
+            <p class="run-key" aria-hidden="true">
+              <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>
+            </p>
           </div>
-
-          <button type="submit" id="run" class="run">Make searchable PDF</button>
+          <p class="run-note">
+            The file is deleted after download, or automatically within
+            <span data-ttl>15 minutes</span>. No account. No copy kept.
+          </p>
         </div>
       </form>
 
-      <section class="ticket" aria-live="polite" aria-atomic="true">
-        <h1>Ticket</h1>
-        <div id="ticket" data-state="empty">
-          <p class="empty">Drop a file and run a job. The ticket fills in here.</p>
+      <aside class="ticket" id="ticket-panel" aria-labelledby="ticket-heading">
+        <div class="ticket-head">
+          <h2 id="ticket-heading" class="ticket-title">Ticket</h2>
+          <p id="ticket-ref" class="ticket-ref" hidden></p>
         </div>
-      </section>
+        <div id="ticket" class="ticket-body" data-state="empty">
+          <div class="brief">
+            <p class="brief-lead">
+              Nothing on the bench yet. Attach a file to open a ticket.
+            </p>
+            <dl class="facts">
+              <div>
+                <dt>Job</dt>
+                <dd>Searchable PDF</dd>
+              </div>
+              <div>
+                <dt>You get</dt>
+                <dd>A PDF with a selectable, searchable text layer</dd>
+              </div>
+              <div>
+                <dt>Accepts</dt>
+                <dd>PDF, JPEG, PNG or TIFF, up to 40 MB</dd>
+              </div>
+              <div>
+                <dt>Time limit</dt>
+                <dd>Up to 5 minutes</dd>
+              </div>
+            </dl>
+            <p class="brief-foot">
+              No account. The file is deleted on download or within 15 minutes.
+            </p>
+          </div>
+        </div>
+        <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      </aside>
     </main>
     <footer class="colophon">
       <p>
@@ -124,8 +244,12 @@
         then they are deleted. Do not upload secrets you cannot afford to
         expose in transit.
       </p>
-      <p>40 MB upload. Eight jobs per hour per address. One job at a time.</p>
-      <p>PDFPaywallFree. Philimon Qwero. MIT license.</p>
+      <p>
+        <span data-cap>40 MB</span> upload. Eight jobs per hour per address. One
+        job at a time. Files are deleted on download or within
+        <span data-ttl>15 minutes</span>.
+      </p>
+      <p class="colophon-mark">PDFPaywallFree. Philimon Qwero. MIT license.</p>
     </footer>
     <noscript>
       <p class="noscript">This workbench needs JavaScript to upload and poll a job.</p>
