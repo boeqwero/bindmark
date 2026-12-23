@@ -21,7 +21,8 @@ SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
 
 OCR_TABLE_SUFFIXES = {".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 PDF_SUFFIXES = {".pdf"}
-OFFICE_SUFFIXES = {".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".odt", ".odp", ".ods"}
+OFFICE_SUFFIXES = {".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".odt", ".odp", ".ods", ".html", ".htm"}
+HTML_SUFFIXES = {".html", ".htm"}
 OLE_MAGIC = b"\xd0\xcf\x11\xe0"
 
 KIND_SUFFIXES = {
@@ -78,6 +79,9 @@ def sniff_kind(head: bytes, suffix: str) -> str | None:
         return "office"
     if head.startswith(b"PK") and suffix in OFFICE_SUFFIXES:
         return "office"
+    stripped = head.lstrip().lower()
+    if suffix in HTML_SUFFIXES or stripped.startswith(b"<!doctype html") or stripped.startswith(b"<html"):
+        return "html"
     return None
 
 
@@ -119,8 +123,8 @@ def check_upload(kind: str, filename: str, size: int, head: bytes) -> str:
         "pptx",
     ) and sniffed != "pdf":
         raise HTTPException(400, {"error": "this job needs a PDF"})
-    if kind == "office" and sniffed != "office":
-        raise HTTPException(400, {"error": "this job needs a Word, PowerPoint, or Excel file"})
+    if kind == "office" and sniffed not in {"office", "html"}:
+        raise HTTPException(400, {"error": "this job needs a Word, PowerPoint, Excel, or HTML file"})
     if sniffed is None:
         raise HTTPException(400, {"error": "file is not a PDF or a still image"})
     return sniffed

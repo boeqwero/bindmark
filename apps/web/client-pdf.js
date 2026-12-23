@@ -582,6 +582,122 @@
     return savePdf(out, "compare.pdf");
   }
 
+  async function sign(files, options) {
+    const src = await loadPdf(files[0]);
+    const raw = String(options.signature || "").trim();
+    if (!raw) throw new Error("Draw or type a signature first.");
+    let image;
+    if (raw.startsWith("data:image")) {
+      const bin = atob(raw.split(",")[1] || "");
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      image = await src.embedPng(bytes);
+    } else {
+      const font = await src.embedFont(StandardFonts.TimesRomanItalic);
+      const pages = src.getPages();
+      for (const page of pages) {
+        const { width } = page.getSize();
+        page.drawText(raw.slice(0, 40), {
+          x: Math.max(36, width - 220),
+          y: 36,
+          size: 18,
+          font,
+          color: rgb(0.12, 0.09, 0.07),
+        });
+      }
+      return savePdf(src, "signed.pdf");
+    }
+    const pages = src.getPages();
+    const lastOnly = String(options.signWhere || "last") === "last";
+    const targets = lastOnly ? [pages[pages.length - 1]] : pages;
+    for (const page of targets) {
+      const { width } = page.getSize();
+      const w = 140;
+      const h = (image.height / image.width) * w;
+      page.drawImage(image, { x: width - w - 36, y: 28, width: w, height: h });
+    }
+    return savePdf(src, "signed.pdf");
+  }
+
+  async function redact(files, options) {
+    const src = await loadPdf(files[0]);
+    const count = src.getPageCount();
+    const pages = String(options.redactPages || "").trim()
+      ? parseRanges(options.redactPages, count)
+      : Array.from({ length: count }, (_, i) => i);
+    if (!pages.length) throw new Error("No pages to cover.");
+    await report(options, 1, 2, "Covering pages");
+    pages.forEach((index) => {
+      const page = src.getPage(index);
+      const { width, height } = page.getSize();
+      page.drawRectangle({
+        x: 0,
+        y: 0,
+        width,
+        height,
+        color: rgb(0, 0, 0),
+      });
+    });
+    await report(options, 2, 2, "Writing PDF");
+    return {
+      ...(await savePdf(src, "redacted.pdf")),
+      warning:
+        "Black covers the page. This is not a forensic wipe of the original content stream.",
+    };
+  }
+
+  async function annotate(files, options) {
+    const src = await loadPdf(files[0]);
+    const note = String(options.note || "").trim();
+    if (!note) throw new Error("Add the text to place on the page.");
+    const font = await src.embedFont(StandardFonts.Helvetica);
+    const page = src.getPage(0);
+    const { height } = page.getSize();
+    page.drawText(note.slice(0, 120), {
+      x: 48,
+      y: height - 56,
+      size: 14,
+      font,
+      color: rgb(0.85, 0.2, 0.12),
+    });
+    return {
+      ...(await savePdf(src, "annotated.pdf")),
+      warning: "Adds new text on the first page. It does not rewrite existing PDF text.",
+    };
+  }
+
+  async function forms(files, options) {
+    const src = await loadPdf(files[0]);
+    const form = src.getForm();
+    const font = await src.embedFont(StandardFonts.Helvetica);
+    const pages = src.getPages();
+    pages.forEach((page, index) => {
+      const { width, height } = page.getSize();
+      const field = form.createTextField(`bindmark.field.${index + 1}`);
+      field.setText("");
+      field.addToPage(page, {
+        x: 48,
+        y: height - 72,
+        width: Math.min(280, width - 96),
+        height: 22,
+        borderWidth: 1,
+        borderColor: rgb(0.1, 0.1, 0.1),
+      });
+      page.drawText(`Field ${index + 1}`, {
+        x: 48,
+        y: height - 48,
+        size: 9,
+        font,
+        color: rgb(0.2, 0.2, 0.2),
+      });
+    });
+    form.updateFieldAppearances(font);
+    return {
+      ...(await savePdf(src, "form.pdf")),
+      warning: "Adds a text field at the top of each page. It does not detect existing forms.",
+    };
+  }
+
   root.BindmarkPdf = {
     pagesIn,
     async run(kind, files, options) {
@@ -596,6 +712,10 @@
       if (kind === "reverse") return reverse(list, opts);
       if (kind === "crop") return crop(list, opts);
       if (kind === "compare") return compare(list, opts);
+      if (kind === "sign") return sign(list, opts);
+      if (kind === "redact") return redact(list, opts);
+      if (kind === "annotate") return annotate(list, opts);
+      if (kind === "forms") return forms(list, opts);
       throw new Error("Unknown on-device job.");
     },
   };

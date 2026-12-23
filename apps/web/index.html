@@ -97,7 +97,7 @@
         <div class="hero-copy">
           <h2 class="catalog-title">Pick a job. Finish the file.</h2>
           <p class="catalog-lede">
-            Local tools stay in this tab. Press jobs leave after download.
+            OCR and the other press jobs are free. No AI tools. Local jobs stay in this tab.
           </p>
         </div>
         <div class="directory" id="tools">
@@ -173,7 +173,7 @@
               <legend class="job-group-label">On the press</legend>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="ocr" checked />
-                <span class="job-body"><strong>Searchable PDF</strong></span>
+                <span class="job-body"><strong>OCR PDF</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="tables" />
@@ -452,6 +452,7 @@
 
         <div id="stamp-options" class="panel options" hidden>
           <h2 class="section-title">Stamp</h2>
+          <div id="stamp-wm">
           <div class="field">
             <label for="watermark">Watermark text</label>
             <input id="watermark" name="watermark" type="text" maxlength="80" autocomplete="off" />
@@ -483,6 +484,8 @@
             <label for="wm-opacity">Opacity</label>
             <input id="wm-opacity" type="range" min="5" max="80" value="18" />
           </div>
+          </div>
+          <div id="stamp-num">
           <div class="field">
             <label for="number-format">Number format</label>
             <input id="number-format" type="text" value="Page {n} of {total}" />
@@ -508,6 +511,8 @@
               <span class="check-note">Printed at the foot of each page.</span>
             </span>
           </label>
+          </div>
+          <div id="stamp-bates">
           <div class="field">
             <label for="bates">Bates prefix</label>
             <input id="bates" name="bates" type="text" maxlength="24" autocomplete="off" />
@@ -515,6 +520,7 @@
           <div class="field">
             <label for="bates-start">Bates start number</label>
             <input id="bates-start" name="bates_start" type="number" min="1" value="1" />
+          </div>
           </div>
         </div>
 
@@ -690,6 +696,48 @@
               <input type="checkbox" id="deny-extract" checked />
               <span><strong>Disable copying</strong></span>
             </label>
+          </div>
+        </div>
+
+        <div id="sign-options" class="panel options" hidden>
+          <h2 class="section-title">Signature</h2>
+          <p class="hint">Draw a mark or type a name. This is ink on the page, not a certificate.</p>
+          <canvas id="sign-pad" class="sign-pad" width="480" height="160" aria-label="Signature pad"></canvas>
+          <div class="chip-row">
+            <button type="button" class="chip" id="sign-clear">Clear drawing</button>
+          </div>
+          <div class="field">
+            <label for="sign-text">Or type a name</label>
+            <input id="sign-text" type="text" maxlength="40" autocomplete="off" />
+          </div>
+          <fieldset class="presets">
+            <legend>Place on</legend>
+            <label class="preset">
+              <input type="radio" name="sign_where" value="last" checked />
+              <span class="preset-text"><strong>Last page</strong></span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="sign_where" value="all" />
+              <span class="preset-text"><strong>Every page</strong></span>
+            </label>
+          </fieldset>
+        </div>
+
+        <div id="redact-options" class="panel options" hidden>
+          <h2 class="section-title">Cover</h2>
+          <div class="field">
+            <label for="redact-pages">Pages to cover</label>
+            <input id="redact-pages" type="text" placeholder="All pages" autocomplete="off" />
+            <p class="hint">Blank covers every page. Example: 1,3-4. Black ink covers the page; it is not a forensic wipe of the original stream.</p>
+          </div>
+        </div>
+
+        <div id="annotate-options" class="panel options" hidden>
+          <h2 class="section-title">Text to add</h2>
+          <div class="field">
+            <label for="annotate-text">Line on page one</label>
+            <input id="annotate-text" type="text" maxlength="120" autocomplete="off" />
+            <p class="hint">Adds new type at the top of the first page. It does not rewrite existing PDF text.</p>
           </div>
         </div>
 

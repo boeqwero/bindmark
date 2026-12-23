@@ -97,6 +97,7 @@ const JOBS = {
     limitText: "Runs in this tab",
     berth: "device",
     station: "bindery",
+    catalog: false,
   },
   stamp: {
     name: "Watermark, numbers, Bates",
@@ -110,6 +111,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Runs in this tab",
     berth: "device",
+    catalog: false,
   },
   img2pdf: {
     name: "Images to PDF",
@@ -170,7 +172,7 @@ const JOBS = {
     lead: "Drop two PDFs here",
   },
   ocr: {
-    name: "Searchable PDF",
+    name: "OCR PDF",
     blurb: "Make scans searchable",
     run: "Make searchable PDF",
     result: "A PDF with a selectable, searchable text layer",
@@ -186,7 +188,7 @@ const JOBS = {
       "Tesseract can misread names, numbers, and layout. Check the text layer before you rely on it.",
   },
   tables: {
-    name: "Tables to Excel and CSV",
+    name: "PDF to Excel",
     blurb: "Tables to Excel CSV",
     run: "Extract tables",
     result: "A zip with Excel (.xlsx) and CSV files for each table",
@@ -228,7 +230,7 @@ const JOBS = {
     station: "convert",
   },
   images: {
-    name: "PDF to images",
+    name: "PDF to JPG",
     blurb: "Pages as image zip",
     run: "Export page images",
     result: "A zip of PNG or JPEG pages, 150 dpi cap",
@@ -290,7 +292,7 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Up to 90 seconds",
     berth: "press",
-    station: "press",
+    station: "convert",
   },
   grayscale: {
     name: "Grayscale",
@@ -356,6 +358,7 @@ const JOBS = {
     limitText: "Up to 2 minutes",
     berth: "press",
     station: "convert",
+    catalog: false,
   },
   pptx: {
     name: "PDF to PowerPoint",
@@ -370,7 +373,269 @@ const JOBS = {
     berth: "press",
     station: "convert",
   },
+  watermark: {
+    name: "Watermark",
+    blurb: "Stamp text on pages",
+    run: "Stamp this PDF",
+    result: "A PDF with watermark text",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    engine: "stamp",
+  },
+  numbers: {
+    name: "Page numbers",
+    blurb: "Number every page",
+    run: "Number this PDF",
+    result: "A PDF with page numbers",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    engine: "stamp",
+  },
+  rotate: {
+    name: "Rotate PDF",
+    blurb: "Turn pages in place",
+    run: "Rotate this PDF",
+    result: "A PDF with rotated pages",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    engine: "pages",
+  },
+  remove: {
+    name: "Remove pages",
+    blurb: "Drop pages you click",
+    run: "Remove pages",
+    result: "A PDF without the dropped pages",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    engine: "pages",
+  },
+  extract: {
+    name: "Extract pages",
+    blurb: "Keep only selected pages",
+    run: "Extract pages",
+    result: "A PDF or zip of kept pages",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    engine: "split",
+  },
+  organize: {
+    name: "Organize PDF",
+    blurb: "Reorder rotate and fill",
+    run: "Write this PDF",
+    result: "A reordered PDF",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    engine: "pages",
+  },
+  scan: {
+    name: "Scan to PDF",
+    blurb: "Camera page to PDF",
+    run: "Make a PDF",
+    result: "One PDF from the scan",
+    accepts: "JPEG, PNG, or WebP",
+    hint: "Use the camera or a photo.",
+    accept: ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp",
+    extensions: [".jpg", ".jpeg", ".png", ".webp"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    engine: "img2pdf",
+    multiple: true,
+    heading: "Attach scans",
+    lead: "Drop scans here",
+  },
+  word2pdf: {
+    name: "Word to PDF",
+    blurb: "DOCX becomes a PDF",
+    run: "Convert to PDF",
+    result: "A PDF from the Word file",
+    accepts: "DOC or DOCX",
+    hint: "Word files only.",
+    accept: ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    extensions: [".doc", ".docx"],
+    limitText: "Up to 2 minutes",
+    berth: "press",
+    station: "convert",
+    apiKind: "office",
+  },
+  ppt2pdf: {
+    name: "PowerPoint to PDF",
+    blurb: "Slides become a PDF",
+    run: "Convert to PDF",
+    result: "A PDF from the deck",
+    accepts: "PPT or PPTX",
+    hint: "PowerPoint files only.",
+    accept: ".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    extensions: [".ppt", ".pptx"],
+    limitText: "Up to 2 minutes",
+    berth: "press",
+    station: "convert",
+    apiKind: "office",
+  },
+  xls2pdf: {
+    name: "Excel to PDF",
+    blurb: "Sheet becomes a PDF",
+    run: "Convert to PDF",
+    result: "A PDF from the spreadsheet",
+    accepts: "XLS or XLSX",
+    hint: "Excel files only.",
+    accept: ".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    extensions: [".xls", ".xlsx"],
+    limitText: "Up to 2 minutes",
+    berth: "press",
+    station: "convert",
+    apiKind: "office",
+  },
+  html2pdf: {
+    name: "HTML to PDF",
+    blurb: "Saved page to PDF",
+    run: "Convert to PDF",
+    result: "A PDF from the HTML file",
+    accepts: "HTML",
+    hint: "Upload an .html file. Public URLs are not fetched.",
+    accept: ".html,.htm,text/html",
+    extensions: [".html", ".htm"],
+    limitText: "Up to 2 minutes",
+    berth: "press",
+    station: "convert",
+    apiKind: "office",
+  },
+  sign: {
+    name: "Sign PDF",
+    blurb: "Draw or type a mark",
+    run: "Sign this PDF",
+    result: "A PDF with your mark on it",
+    accepts: "PDF only",
+    hint: "PDF only. Self-sign in this tab.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "vault",
+  },
+  redact: {
+    name: "Redact PDF",
+    blurb: "Cover selected pages",
+    run: "Cover pages",
+    result: "A PDF with blacked-out pages",
+    accepts: "PDF only",
+    hint: "PDF only. Cover is not a forensic wipe.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "vault",
+  },
+  annotate: {
+    name: "Add text",
+    blurb: "Type on the first page",
+    run: "Add this text",
+    result: "A PDF with new text on the first page",
+    accepts: "PDF only",
+    hint: "PDF only. Adds new type. It does not rewrite existing text.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+  },
+  forms: {
+    name: "Add form fields",
+    blurb: "Put a field per page",
+    run: "Add form fields",
+    result: "A PDF with a text field on each page",
+    accepts: "PDF only",
+    hint: "PDF only. Adds new fields. It does not fill an existing form.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+  },
+  bates: {
+    name: "Bates numbering",
+    blurb: "Serial marks on pages",
+    run: "Number this PDF",
+    result: "A PDF with Bates marks",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    station: "bindery",
+    engine: "stamp",
+  },
 };
+
+const CATALOG_ORDER = [
+  "merge",
+  "split",
+  "remove",
+  "extract",
+  "organize",
+  "scan",
+  "reverse",
+  "compress",
+  "repair",
+  "ocr",
+  "grayscale",
+  "img2pdf",
+  "word2pdf",
+  "ppt2pdf",
+  "xls2pdf",
+  "html2pdf",
+  "images",
+  "docx",
+  "pptx",
+  "tables",
+  "pdfa",
+  "extractimg",
+  "text",
+  "rotate",
+  "numbers",
+  "watermark",
+  "crop",
+  "annotate",
+  "bates",
+  "forms",
+  "unlock",
+  "protect",
+  "redact",
+  "compare",
+  "sign",
+  "flatten",
+];
 
 const BUSY_PHASES = new Set(["uploading", "queued", "running", "downloading"]);
 const BUSY_LABEL = {
@@ -413,6 +678,7 @@ const state = {
   pdfLibReady: false,
   inspectToken: 0,
   pageCounts: [],
+  signDirty: false,
 };
 
 /* ---------- small helpers ---------- */
@@ -664,6 +930,10 @@ function typeLabel(name) {
   if (ext === ".jpg" || ext === ".jpeg") return "JPEG image";
   if (ext === ".tif" || ext === ".tiff") return "TIFF image";
   if (ext === ".webp") return "WebP image";
+  if (ext === ".html" || ext === ".htm") return "HTML file";
+  if (ext === ".doc" || ext === ".docx") return "Word document";
+  if (ext === ".ppt" || ext === ".pptx") return "PowerPoint deck";
+  if (ext === ".xls" || ext === ".xlsx") return "Excel workbook";
   return "File";
 }
 
@@ -696,9 +966,12 @@ function validateFiles(files, kind) {
     total += file.size;
     if (!allowed.includes(extensionOf(file.name))) {
       if (pdfNeeded(kind)) return "This job needs a PDF.";
-      if (kind === "img2pdf") return "Use JPEG, PNG, or WebP for this job.";
-    if (kind === "office") return "Use a Word, PowerPoint, or Excel file.";
-      return "Use a PDF, JPEG, PNG, or TIFF for this job.";
+      if (kind === "img2pdf" || kind === "scan") return "Use JPEG, PNG, or WebP for this job.";
+      if (kind === "html2pdf") return "Use an .html file saved on this device.";
+      if (kind === "office" || kind === "word2pdf" || kind === "ppt2pdf" || kind === "xls2pdf") {
+        return "Use a Word, PowerPoint, or Excel file.";
+      }
+      return "Use a file this job accepts.";
     }
   }
   if (total > state.maxBytes) {
@@ -970,11 +1243,31 @@ function runningLine(job) {
     case "split":
       return "Copying the pages you asked to keep.";
     case "pages":
+    case "rotate":
+    case "remove":
+    case "organize":
       return "Rotating, reordering, or dropping pages in this tab.";
     case "stamp":
+    case "watermark":
+    case "numbers":
+    case "bates":
       return "Drawing the stamp on each page.";
     case "img2pdf":
+    case "scan":
       return "Placing each image on its own page.";
+    case "sign":
+      return "Placing your mark on the page.";
+    case "redact":
+      return "Covering the selected pages.";
+    case "annotate":
+      return "Adding text on the first page.";
+    case "forms":
+      return "Adding a text field on each page.";
+    case "word2pdf":
+    case "ppt2pdf":
+    case "xls2pdf":
+    case "html2pdf":
+      return "LibreOffice is writing a PDF.";
     case "reverse":
       return "Reversing page order in this tab.";
     case "crop":
@@ -1316,24 +1609,55 @@ function syncKind() {
   if (fileHeading) fileHeading.textContent = job.heading || (job.multiple ? "Attach files" : "Attach a file");
   if (dropzoneLead) dropzoneLead.textContent = job.lead || (job.multiple ? "Drop files here" : "Drop a file here");
   if (fileReplace) fileReplace.textContent = job.multiple ? "Add or replace" : "Replace";
+  const stampKind = ["stamp", "watermark", "numbers", "bates"].includes(kind);
+  const pagesKind = ["pages", "rotate", "remove", "organize"].includes(kind);
   ocrOptions.hidden = kind !== "ocr" && kind !== "tables";
   forceOcrLabel.hidden = kind !== "ocr";
   compressOptions.hidden = kind !== "compress";
-  splitOptions.hidden = kind !== "split";
-  pagesOptions.hidden = kind !== "pages";
-  stampOptions.hidden = kind !== "stamp";
+  splitOptions.hidden = kind !== "split" && kind !== "extract";
+  pagesOptions.hidden = !pagesKind;
+  stampOptions.hidden = !stampKind;
   rasterOptions.hidden = kind !== "images";
   unlockOptions.hidden = kind !== "unlock" && kind !== "protect";
   const cropOptions = document.getElementById("crop-options");
   if (cropOptions) cropOptions.hidden = kind !== "crop";
   const img2pdfOptions = document.getElementById("img2pdf-options");
-  if (img2pdfOptions) img2pdfOptions.hidden = kind !== "img2pdf";
+  if (img2pdfOptions) img2pdfOptions.hidden = kind !== "img2pdf" && kind !== "scan";
   const pdfaOptions = document.getElementById("pdfa-options");
   if (pdfaOptions) pdfaOptions.hidden = kind !== "pdfa";
   const mergeOptions = document.getElementById("merge-options");
   if (mergeOptions) mergeOptions.hidden = kind !== "merge";
   const protectFlags = document.getElementById("protect-flags");
   if (protectFlags) protectFlags.hidden = kind !== "protect";
+  const signOptions = document.getElementById("sign-options");
+  if (signOptions) signOptions.hidden = kind !== "sign";
+  const redactOptions = document.getElementById("redact-options");
+  if (redactOptions) redactOptions.hidden = kind !== "redact";
+  const annotateOptions = document.getElementById("annotate-options");
+  if (annotateOptions) annotateOptions.hidden = kind !== "annotate";
+  const stampWm = document.getElementById("stamp-wm");
+  const stampNum = document.getElementById("stamp-num");
+  const stampBates = document.getElementById("stamp-bates");
+  if (stampWm) stampWm.hidden = kind === "numbers" || kind === "bates";
+  if (stampNum) stampNum.hidden = kind === "watermark" || kind === "bates";
+  if (stampBates) stampBates.hidden = kind === "watermark" || kind === "numbers";
+  const rotateBlock = document.getElementById("rotate-presets");
+  const rotatePagesField = document.getElementById("rotate-pages") && document.getElementById("rotate-pages").closest(".field");
+  const removeField = document.getElementById("remove-pages") && document.getElementById("remove-pages").closest(".field");
+  const orderField = document.getElementById("page-order") && document.getElementById("page-order").closest(".field");
+  if (rotateBlock) rotateBlock.hidden = kind === "remove";
+  if (rotatePagesField) rotatePagesField.hidden = kind === "remove";
+  if (removeField) removeField.hidden = kind === "rotate";
+  if (orderField) orderField.hidden = kind === "rotate" || kind === "remove";
+  if (kind === "numbers") {
+    const box = document.getElementById("page-numbers");
+    if (box) box.checked = true;
+  }
+  const camera = document.getElementById("img-camera");
+  if (kind === "scan" && camera) {
+    camera.checked = true;
+    fileInput.setAttribute("capture", "environment");
+  }
   const wsTitle = document.getElementById("ws-title");
   if (wsTitle) wsTitle.textContent = job.name;
   const wsFile = document.getElementById("ws-file");
@@ -1367,6 +1691,7 @@ function syncKind() {
   if (state.phase === "empty") renderEmpty();
   updateRunState();
   if (job.berth === "device") prefetchPdfLib();
+  renderPageGrid();
 }
 
 function settleClosedTicket() {
@@ -1492,13 +1817,13 @@ function revealTicket() {
 }
 
 function deviceOptions(kind) {
-  if (kind === "pages") {
+  if (kind === "pages" || kind === "rotate" || kind === "remove" || kind === "organize") {
     const rotate = form.querySelector('input[name="rotate"]:checked');
     return {
       rotate: rotate ? rotate.value : "0",
       rotatePages: document.getElementById("rotate-pages").value,
-      remove: document.getElementById("remove-pages").value,
-      order: document.getElementById("page-order").value,
+      remove: kind === "rotate" ? "" : document.getElementById("remove-pages").value,
+      order: kind === "rotate" || kind === "remove" ? "" : document.getElementById("page-order").value,
       rotateMap: state.rotateMap || "",
     };
   }
@@ -1509,7 +1834,7 @@ function deviceOptions(kind) {
   if (kind === "merge") {
     return { sort: state.mergeSort || "" };
   }
-  if (kind === "split") {
+  if (kind === "split" || kind === "extract") {
     const mode = form.querySelector('input[name="split_mode"]:checked');
     const pack = document.getElementById("split-separate");
     return {
@@ -1519,7 +1844,7 @@ function deviceOptions(kind) {
       pack: pack && pack.checked ? "separate" : "",
     };
   }
-  if (kind === "img2pdf") {
+  if (kind === "img2pdf" || kind === "scan") {
     return {
       paper: document.getElementById("img-paper").value,
       orientation: document.getElementById("img-orient").value,
@@ -1527,13 +1852,31 @@ function deviceOptions(kind) {
       mergeImages: document.getElementById("img-merge").checked ? "1" : "0",
     };
   }
-  if (kind === "stamp") {
+  if (kind === "stamp" || kind === "watermark" || kind === "numbers" || kind === "bates") {
     const wm = document.querySelector("#wm-place .place.is-on");
     const np = document.querySelector("#num-place .place.is-on");
+    let watermark = document.getElementById("watermark").value;
+    let pageNumbers = document.getElementById("page-numbers").checked;
+    let bates = document.getElementById("bates").value;
+    if (kind === "watermark") {
+      pageNumbers = false;
+      bates = "";
+      if (!String(watermark).trim()) watermark = "CONFIDENTIAL";
+    }
+    if (kind === "numbers") {
+      watermark = "";
+      bates = "";
+      pageNumbers = true;
+    }
+    if (kind === "bates") {
+      watermark = "";
+      pageNumbers = false;
+      if (!String(bates).trim()) bates = "EXHIBIT-";
+    }
     return {
-      watermark: document.getElementById("watermark").value,
-      pageNumbers: document.getElementById("page-numbers").checked,
-      bates: document.getElementById("bates").value,
+      watermark,
+      pageNumbers,
+      bates,
       batesStart: document.getElementById("bates-start").value,
       place: wm ? wm.dataset.place : "mm",
       numberPlace: np ? np.dataset.nplace : "bm",
@@ -1541,6 +1884,21 @@ function deviceOptions(kind) {
       opacity: String((Number(document.getElementById("wm-opacity").value) || 18) / 100),
       numberFormat: document.getElementById("number-format").value,
     };
+  }
+  if (kind === "sign") {
+    const canvas = document.getElementById("sign-pad");
+    let signature = (document.getElementById("sign-text") || {}).value || "";
+    if (canvas && state.signDirty) signature = canvas.toDataURL("image/png");
+    return {
+      signature,
+      signWhere: (document.querySelector('input[name="sign_where"]:checked') || {}).value || "last",
+    };
+  }
+  if (kind === "redact") {
+    return { redactPages: (document.getElementById("redact-pages") || {}).value || "" };
+  }
+  if (kind === "annotate") {
+    return { note: (document.getElementById("annotate-text") || {}).value || "" };
   }
   return {};
 }
@@ -1570,7 +1928,11 @@ async function startDeviceJob(kind) {
   announce("Working in this tab.");
   try {
     await ensurePdfLib();
-    const mapped = kind === "img2pdf" ? "images" : kind;
+    const jobDef = JOBS[kind] || {};
+    const mapped =
+      jobDef.engine === "img2pdf" || kind === "img2pdf" || kind === "scan"
+        ? "images"
+        : jobDef.engine || kind;
     const options = deviceOptions(kind);
     options.onProgress = (done, total, label) => {
       if (token !== state.token) return;
@@ -1636,7 +1998,7 @@ function startJob() {
   }
 
   const data = new FormData();
-  data.set("kind", kind);
+  data.set("kind", (JOBS[kind] && JOBS[kind].apiKind) || kind);
   data.set("file", state.files[0], state.files[0].name);
   if (kind === "ocr" || kind === "tables") {
     data.set("lang", langSelect.value);
@@ -2286,7 +2648,7 @@ function updateLivePreview() {
   const svg = document.getElementById("preview-svg");
   if (!box || !svg) return;
   const kind = selectedKind();
-  if (!["crop", "stamp", "pages"].includes(kind)) {
+  if (!["crop", "stamp", "watermark", "numbers", "pages", "rotate"].includes(kind)) {
     box.hidden = true;
     svg.replaceChildren();
     return;
@@ -2325,11 +2687,11 @@ function updateLivePreview() {
       }),
     );
   }
-  if (kind === "pages") {
+  if (kind === "pages" || kind === "rotate") {
     const rotate = Number((form.querySelector('input[name="rotate"]:checked') || {}).value || 0);
     page.setAttribute("transform", `rotate(${rotate} 80 100)`);
   }
-  if (kind === "stamp") {
+  if (kind === "stamp" || kind === "watermark" || kind === "numbers") {
     const mark = (document.getElementById("watermark") || {}).value || "MARK";
     const angle = Number((document.getElementById("wm-angle") || {}).value || 32);
     const opacity = (Number((document.getElementById("wm-opacity") || {}).value || 18) / 100).toFixed(2);
@@ -2455,6 +2817,38 @@ const TOOL_ICONS = {
     '<rect x="6" y="7" width="20" height="18" rx="1"/><path d="M10 12h12M10 16h12M10 20h8"/>',
   pptx:
     '<rect x="5" y="8" width="22" height="14" rx="1"/><path d="M12 12l8 3-8 3z"/>',
+  watermark:
+    '<rect x="6" y="8" width="20" height="16" rx="1"/><path d="M9 20l14-10"/>',
+  numbers:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M12 12h8M12 17h5"/><path d="M11 22h4"/>',
+  rotate:
+    '<rect x="8" y="7" width="14" height="18" rx="1"/><path d="M22 9a8 8 0 1 1-3-5"/><path d="M22 4v5h-5"/>',
+  remove:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M11 12l10 10M21 12L11 22"/>',
+  extract:
+    '<rect x="5" y="7" width="13" height="18" rx="1"/><rect x="14" y="10" width="13" height="15" rx="1"/>',
+  organize:
+    '<rect x="5" y="8" width="10" height="14" rx="1"/><rect x="17" y="8" width="10" height="14" rx="1"/><path d="M10 26h12"/>',
+  scan:
+    '<rect x="6" y="8" width="20" height="16" rx="1"/><path d="M10 16h12M6 12h20"/>',
+  word2pdf:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M11 12h10M11 16h8"/>',
+  ppt2pdf:
+    '<rect x="5" y="8" width="22" height="14" rx="1"/><path d="M12 12l7 3-7 3z"/>',
+  xls2pdf:
+    '<rect x="6" y="7" width="20" height="18" rx="1"/><path d="M6 13h20M6 19h20M13 7v18"/>',
+  html2pdf:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M12 12l3 8 3-8"/>',
+  sign:
+    '<path d="M6 22c4-8 8-4 10 0 3-8 7-10 10-6"/><path d="M6 26h20"/>',
+  redact:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><rect x="10" y="12" width="12" height="8" fill="currentColor"/>',
+  annotate:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M11 12h10M11 17h6"/>',
+  forms:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><rect x="11" y="12" width="10" height="5"/><rect x="11" y="19" width="10" height="5"/>',
+  bates:
+    '<rect x="7" y="5" width="18" height="22" rx="1"/><path d="M11 22V11h3a3 3 0 0 1 0 6h-3"/>',
 };
 
 function toolIcon(kind) {
@@ -2462,11 +2856,27 @@ function toolIcon(kind) {
   return `<svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 }
 
+function catalogKinds() {
+  const seen = new Set();
+  const keys = [];
+  CATALOG_ORDER.forEach((kind) => {
+    const job = JOBS[kind];
+    if (!job || job.catalog === false || seen.has(kind)) return;
+    seen.add(kind);
+    keys.push(kind);
+  });
+  Object.keys(JOBS).forEach((kind) => {
+    if (JOBS[kind].catalog === false || seen.has(kind)) return;
+    keys.push(kind);
+  });
+  return keys;
+}
+
 function renderCatalog() {
   const grid = document.getElementById("tool-grid");
   if (!grid) return;
   grid.innerHTML = "";
-  Object.keys(JOBS).forEach((kind) => {
+  catalogKinds().forEach((kind) => {
     const job = JOBS[kind];
     const btn = document.createElement("button");
     btn.type = "button";
@@ -2483,6 +2893,21 @@ function renderCatalog() {
   });
 }
 
+function ensureJobRadios() {
+  const desk = document.querySelector(".jobs--desk");
+  const press = document.querySelector(".jobs--press");
+  if (!desk || !press) return;
+  Object.keys(JOBS).forEach((kind) => {
+    if (form.querySelector(`input[name="kind"][value="${kind}"]`)) return;
+    const job = JOBS[kind];
+    const label = document.createElement("label");
+    label.className = "job";
+    label.dataset.berth = job.berth;
+    label.innerHTML = `<input type="radio" name="kind" value="${escapeHtml(kind)}" /><span class="job-body"><strong>${escapeHtml(job.name)}</strong></span>`;
+    (job.berth === "device" ? desk : press).appendChild(label);
+  });
+}
+
 function decorateJobIcons() {
   document.querySelectorAll(".job").forEach((row) => {
     const input = row.querySelector('input[name="kind"]');
@@ -2496,6 +2921,7 @@ function decorateJobIcons() {
 }
 
 function initCatalog() {
+  ensureJobRadios();
   renderCatalog();
   decorateJobIcons();
   const back = document.getElementById("ws-back");
@@ -2533,7 +2959,7 @@ function initCmdk() {
   let active = 0;
   function items() {
     const q = input.value.trim().toLowerCase();
-    return Object.keys(JOBS).filter((kind) => {
+    return catalogKinds().filter((kind) => {
       const job = JOBS[kind];
       const hay = `${job.name} ${job.blurb} ${kind}`.toLowerCase();
       return !q || hay.includes(q);
@@ -2616,7 +3042,10 @@ async function renderPageGrid() {
   if (!grid) return;
   const kind = selectedKind();
   const file = state.files[0];
-  const want = (kind === "pages" || kind === "split") && file && extensionOf(file.name) === ".pdf";
+  const want =
+    ["pages", "split", "extract", "remove", "organize"].includes(kind) &&
+    file &&
+    extensionOf(file.name) === ".pdf";
   if (!want) {
     grid.hidden = true;
     grid.innerHTML = "";
@@ -2651,9 +3080,9 @@ async function renderPageGrid() {
         btn.classList.toggle("is-off");
         const off = [...grid.querySelectorAll(".page-tile.is-off")].map((el) => el.dataset.page);
         const on = [...grid.querySelectorAll(".page-tile")].filter((el) => !el.classList.contains("is-off"));
-        if (kind === "pages") {
+        if (kind === "pages" || kind === "remove" || kind === "organize") {
           document.getElementById("remove-pages").value = off.join(",");
-        } else {
+        } else if (kind !== "merge") {
           document.getElementById("ranges").value = on.map((el) => el.dataset.page).join(",");
         }
       });
@@ -2662,6 +3091,55 @@ async function renderPageGrid() {
     }
   } catch {
     grid.hidden = true;
+  }
+}
+
+function initSignPad() {
+  const canvas = document.getElementById("sign-pad");
+  const clear = document.getElementById("sign-clear");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.strokeStyle = "#18181b";
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  let drawing = false;
+  const point = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const touch = event.touches && event.touches[0];
+    const src = touch || event;
+    return {
+      x: ((src.clientX - rect.left) / rect.width) * canvas.width,
+      y: ((src.clientY - rect.top) / rect.height) * canvas.height,
+    };
+  };
+  const start = (event) => {
+    event.preventDefault();
+    drawing = true;
+    const at = point(event);
+    ctx.beginPath();
+    ctx.moveTo(at.x, at.y);
+  };
+  const move = (event) => {
+    if (!drawing) return;
+    event.preventDefault();
+    const at = point(event);
+    ctx.lineTo(at.x, at.y);
+    ctx.stroke();
+    state.signDirty = true;
+  };
+  const end = () => {
+    drawing = false;
+  };
+  canvas.addEventListener("pointerdown", start);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointerleave", end);
+  if (clear) {
+    clear.addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      state.signDirty = false;
+    });
   }
 }
 
@@ -2678,6 +3156,7 @@ function initStations() {
 
 initTheme();
 initStations();
+initSignPad();
 initCatalog();
 initCmdk();
 initInfoDialog();

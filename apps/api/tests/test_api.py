@@ -61,6 +61,12 @@ def test_health(client):
     assert "text" in body["kinds"]
 
 
+def test_office_accepts_html():
+    from app.limits import check_upload
+
+    assert check_upload("office", "note.html", 32, b"<!DOCTYPE html><p>Hi</p>") == "html"
+
+
 def test_index_serves_workbench(client):
     response = client.get("/")
     assert response.status_code == 200
