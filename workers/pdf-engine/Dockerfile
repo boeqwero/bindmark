@@ -39,6 +39,15 @@ RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r /app/requirements.txt
 
+# Bookworm ships Ghostscript 10.0.0. OCRmyPDF refuses --skip-text on 10.0.0–10.02.0
+# because those releases corrupt PDFs that already have text. Trixie has 10.04+.
+RUN echo "deb http://deb.debian.org/debian trixie main" > /etc/apt/sources.list.d/trixie.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends -t trixie ghostscript \
+    && gs --version \
+    && rm -f /etc/apt/sources.list.d/trixie.list \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY workers/pdf-engine/worker.py /app/worker.py
 COPY workers/pdf-engine/runners /app/runners
 
