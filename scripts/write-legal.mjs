@@ -5,6 +5,13 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "web");
 const origin = "https://pdf-paywall-free.bytebridge.workers.dev";
 
+function escape(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 const pages = [
   {
     slug: "how-we-handle-your-data",
@@ -142,8 +149,30 @@ const pages = [
 ];
 
 const footer = `    <footer class="colophon colophon-site">
-      <p class="colophon-mark">Bindmark. Philimon Qwero. MIT.</p>
+      <p class="colophon-mark">Bindmark · Philimon Qwero</p>
       <div class="footer-cols">
+        <nav aria-labelledby="footer-tools">
+          <h2 id="footer-tools">Tools</h2>
+          <ul>
+            <li><a href="/merge-pdf">Merge PDFs</a></li>
+            <li><a href="/split-pdf">Split PDF</a></li>
+            <li><a href="/ocr-searchable-pdf">OCR PDF</a></li>
+            <li><a href="/compress-pdf">Compress PDF</a></li>
+            <li><a href="/pdf-to-word">PDF to Word</a></li>
+            <li><a href="/">All tools</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-guides">
+          <h2 id="footer-guides">Guides</h2>
+          <ul>
+            <li><a href="/guides/">All guides</a></li>
+            <li><a href="/guides/how-desk-and-press-jobs-work/">Desk jobs and press jobs</a></li>
+            <li><a href="/guides/how-to-merge-pdf/">How to merge PDFs</a></li>
+            <li><a href="/guides/how-to-ocr-searchable-pdf/">How to OCR a scan</a></li>
+            <li><a href="/guides/how-to-compress-pdf/">How to compress a PDF</a></li>
+            <li><a href="/guides/how-to-pdf-to-word/">How to convert PDF to Word</a></li>
+          </ul>
+        </nav>
         <nav aria-labelledby="footer-data">
           <h2 id="footer-data">Data and transparency</h2>
           <ul>
@@ -167,7 +196,6 @@ const footer = `    <footer class="colophon colophon-site">
           </ul>
         </nav>
       </div>
-      <p class="colophon-note"><a href="https://github.com/boeqwero/pdf-paywall-free" rel="noopener noreferrer">GitHub</a></p>
     </footer>`;
 
 const logo = `<svg class="mark-logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
@@ -179,8 +207,10 @@ const logo = `<svg class="mark-logo" viewBox="0 0 32 32" width="32" height="32" 
             </svg>`;
 
 function pageHtml(page) {
-  const url = `${origin}/${page.slug}/`;
-  const paras = page.body.map((text) => `          <p>${text.replaceAll("&", "&amp;")}</p>`).join("\n");
+  const path = page.path || `/${page.slug}/`;
+  const url = `${origin}${path}`;
+  const crumb = page.crumb || `      <p class="crumb"><a href="/">Home</a></p>`;
+  const paras = (page.body || []).map((text) => `          <p>${escape(text)}</p>`).join("\n");
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -221,10 +251,10 @@ function pageHtml(page) {
       </header>
     </div>
     <main id="content" class="legal-page">
-      <p class="crumb"><a href="/">Home</a></p>
-      <h1>${page.h1}</h1>
+${crumb}
+      <h1>${escape(page.h1)}</h1>
 ${paras}
-      ${page.extra || ""}
+      ${page.html || page.extra || ""}
     </main>
 ${footer}
   </body>
@@ -232,11 +262,134 @@ ${footer}
 `;
 }
 
+const tools = [
+  { slug: "merge-pdf", name: "Merge PDFs", privacy: "device", attach: "two or more PDFs", result: "one PDF in the order you attached", extra: "Drag the file list to change order, or sort A–Z." },
+  { slug: "split-pdf", name: "Split PDF", privacy: "device", attach: "one PDF", result: "a smaller PDF or a zip of parts", extra: "Use a page range, every N pages, or one file per page." },
+  { slug: "remove-pdf-pages", name: "Remove pages", privacy: "device", attach: "one PDF", result: "the same PDF without the pages you drop", extra: "Click page thumbnails to mark pages for deletion." },
+  { slug: "extract-pdf-pages", name: "Extract pages", privacy: "device", attach: "one PDF", result: "only the pages you keep", extra: "Leave the range blank to keep every page." },
+  { slug: "organize-pdf", name: "Organize PDF", privacy: "device", attach: "one PDF", result: "a reordered, rotated, or trimmed PDF", extra: "Reorder with page numbers, rotate, or delete in one pass." },
+  { slug: "scan-to-pdf", name: "Scan to PDF", privacy: "device", attach: "one or more photos", result: "a PDF, one page per image", extra: "Use the camera when choosing a file. There is no auto-crop." },
+  { slug: "reverse-pdf-pages", name: "Reverse pages", privacy: "device", attach: "one PDF", result: "the same file with last page first", extra: "Nothing else is changed." },
+  { slug: "compress-pdf", name: "Compress PDF", privacy: "press", attach: "one PDF", result: "a smaller PDF, no watermark", extra: "Email is 72 dpi, balanced is 150 dpi, print is 300 dpi." },
+  { slug: "repair-pdf", name: "Repair PDF", privacy: "press", attach: "one PDF", result: "a rewritten PDF if objects can be recovered", extra: "Check the pages after. Repair is not a guarantee." },
+  { slug: "ocr-searchable-pdf", name: "OCR PDF", privacy: "press", attach: "a scanned PDF or a photo", result: "a PDF with a selectable text layer", extra: "Tesseract can misread names and numbers. Check the text layer." },
+  { slug: "grayscale-pdf", name: "Grayscale PDF", privacy: "press", attach: "one PDF", result: "a gray PDF", extra: "Color is stripped with Ghostscript." },
+  { slug: "jpg-to-pdf", name: "JPG to PDF", privacy: "device", attach: "JPEG, PNG, or WebP files", result: "one PDF, one page per image", extra: "Choose page size and margins before you run." },
+  { slug: "word-to-pdf", name: "Word to PDF", privacy: "press", attach: "a DOC or DOCX file", result: "a PDF from LibreOffice", extra: "Fonts and complex layout can shift." },
+  { slug: "powerpoint-to-pdf", name: "PowerPoint to PDF", privacy: "press", attach: "a PPT or PPTX file", result: "a PDF of the deck", extra: "Converted with LibreOffice." },
+  { slug: "excel-to-pdf", name: "Excel to PDF", privacy: "press", attach: "an XLS or XLSX file", result: "a PDF of the sheet", extra: "Converted with LibreOffice." },
+  { slug: "html-to-pdf", name: "HTML to PDF", privacy: "press", attach: "an .html file saved on this device", result: "a PDF of that file", extra: "Public URLs are not fetched." },
+  { slug: "pdf-to-jpg", name: "PDF to JPG", privacy: "press", attach: "one PDF", result: "a zip of PNG or JPEG pages", extra: "150 dpi is the cap. 200 page cap." },
+  { slug: "pdf-to-word", name: "PDF to Word", privacy: "press", attach: "one PDF", result: "a .docx file", extra: "Scans should be made searchable first. Layout can drop." },
+  { slug: "pdf-to-powerpoint", name: "PDF to PowerPoint", privacy: "press", attach: "one PDF", result: "a .pptx of page images", extra: "Text on slides is not editable." },
+  { slug: "pdf-to-excel-tables", name: "PDF to Excel", privacy: "press", attach: "a PDF or a photo of a table", result: "a zip with Excel and CSV", extra: "Docling can miss cells on messy scans. Check the sheet." },
+  { slug: "pdf-to-pdfa", name: "PDF to PDF/A", privacy: "press", attach: "one PDF", result: "a PDF/A-2b copy", extra: "This is not a certified archive deposit." },
+  { slug: "extract-pdf-images", name: "Extract images", privacy: "press", attach: "one PDF", result: "a zip of embedded pictures", extra: "Vector-only pages yield nothing. This is not a photo of each page." },
+  { slug: "pdf-to-text", name: "PDF to text", privacy: "press", attach: "one PDF", result: "document.txt and document.md in a zip", extra: "Scans need OCR first." },
+  { slug: "rotate-pdf", name: "Rotate PDF", privacy: "device", attach: "one PDF", result: "the same PDF with pages turned", extra: "90°, 180°, or 270°, on all pages or a range." },
+  { slug: "add-page-numbers", name: "Page numbers", privacy: "device", attach: "one PDF", result: "a PDF with numbers on each page", extra: "Set the format and the foot position." },
+  { slug: "add-watermark", name: "Watermark", privacy: "device", attach: "one PDF", result: "a PDF with stamp text", extra: "Angle and opacity are live in the preview." },
+  { slug: "crop-pdf", name: "Crop PDF", privacy: "device", attach: "one PDF", result: "tighter crop boxes on every page", extra: "The same margin is trimmed on all sides." },
+  { slug: "add-text-to-pdf", name: "Add text", privacy: "device", attach: "one PDF", result: "new type on the first page", extra: "This does not rewrite existing PDF text." },
+  { slug: "bates-numbering", name: "Bates numbering", privacy: "device", attach: "one PDF", result: "serial marks on each page", extra: "Set a prefix and a start number." },
+  { slug: "add-pdf-form-fields", name: "Add form fields", privacy: "device", attach: "one PDF", result: "a text field on each page", extra: "This does not fill an existing form." },
+  { slug: "unlock-pdf", name: "Unlock PDF", privacy: "press", attach: "one encrypted PDF", result: "an unlocked PDF if the password is correct", extra: "Bindmark does not guess or crack passwords." },
+  { slug: "protect-pdf", name: "Protect PDF", privacy: "press", attach: "one PDF", result: "an encrypted PDF", extra: "You must set a password. Bindmark does not keep it." },
+  { slug: "redact-pdf", name: "Redact PDF", privacy: "device", attach: "one PDF", result: "black covers on the pages you choose", extra: "This is not a forensic wipe of the original stream." },
+  { slug: "compare-pdf", name: "Compare PDFs", privacy: "device", attach: "two PDFs", result: "a one-page ticket of counts and page boxes", extra: "This is not a pixel or text diff." },
+  { slug: "sign-pdf", name: "Sign PDF", privacy: "device", attach: "one PDF", result: "your mark on the last page or every page", extra: "Draw or type a mark. This is not a certificate signature." },
+  { slug: "flatten-pdf", name: "Flatten PDF", privacy: "press", attach: "one PDF", result: "comments and fields baked into the page", extra: "Use this when marks must print as ink." },
+];
+
+function guideHtml(tool) {
+  const desk = tool.privacy === "device";
+  const where = desk
+    ? "This job runs in this browser tab. The file is not uploaded."
+    : "This job runs on the press. The file is deleted after download or within 15 minutes.";
+  const steps = [
+    `Open <a href="/${tool.slug}">${escape(tool.name)}</a>.`,
+    `Attach ${escape(tool.attach)}. The cap is 40 MB.`,
+    tool.extra ? escape(tool.extra) : "Set any options the ticket shows.",
+    "Press the run button, or use Ctrl or ⌘ + Enter.",
+    desk
+      ? `Download ${escape(tool.result)}. It never left this tab.`
+      : `Download ${escape(tool.result)}. Then the press copy is deleted.`,
+  ];
+  const list = steps.map((step) => `            <li>${step}</li>`).join("\n");
+  return `          <p>${escape(where)}</p>
+          <h2>Steps</h2>
+          <ol>
+${list}
+          </ol>
+          <h2>Limits</h2>
+          <p>40 MB cap. No account. ${desk ? "Nothing is stored on Bindmark." : "No archive. Rate limits apply on the press."}</p>
+          <p><a href="/${tool.slug}">Run ${escape(tool.name)}</a></p>`;
+}
+
 for (const page of pages) {
   const dir = join(root, page.slug);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), pageHtml(page));
   console.log(page.slug);
+}
+
+const overview = {
+  slug: "how-desk-and-press-jobs-work",
+  path: "/guides/how-desk-and-press-jobs-work/",
+  title: "Desk jobs and press jobs | Bindmark",
+  h1: "Desk jobs and press jobs",
+  description: "Desk PDF jobs stay in this tab. Press jobs upload to the host and are deleted after download or within 15 minutes.",
+  crumb: `      <p class="crumb"><a href="/">Home</a> / <a href="/guides/">Guides</a></p>`,
+  body: [
+    "Bindmark has two benches. Desk jobs (merge, split, crop, watermark, images to PDF, and the other Local tools) run in this browser. The file is not sent to the job host.",
+    "Press jobs (OCR, compress, Word, Excel, repair, protect, and the other Press tools) upload the file. It is used only for that job, then deleted after download or within 15 minutes.",
+    "The ticket on the right says which bench you are on. Local badges stay in the tab. Press badges leave, then they are deleted.",
+  ],
+};
+
+const guideIndexItems = [
+  `<li><a href="/guides/how-desk-and-press-jobs-work/"><strong>Desk jobs and press jobs</strong></a><span>Where a file goes, and when it is deleted.</span></li>`,
+  ...tools.map(
+    (tool) =>
+      `<li><a href="/guides/how-to-${tool.slug}/"><strong>How to ${escape(tool.name)}</strong></a><span>${tool.privacy === "device" ? "Runs in this tab." : "Runs on the press."}</span></li>`,
+  ),
+];
+
+const guideIndex = {
+  slug: "guides",
+  path: "/guides/",
+  title: "Guides | Bindmark",
+  h1: "Guides",
+  description: "How to use Bindmark PDF tools. Desk jobs stay in the tab. Press jobs are deleted after download.",
+  html: `          <p>Each guide matches a tool that actually runs. Desk jobs never leave this tab. Press jobs are deleted after download or within 15 minutes.</p>
+          <ul class="guide-index">
+            ${guideIndexItems.join("\n            ")}
+          </ul>`,
+};
+
+mkdirSync(join(root, "guides"), { recursive: true });
+writeFileSync(join(root, "guides", "index.html"), pageHtml(guideIndex));
+mkdirSync(join(root, "guides", overview.slug), { recursive: true });
+writeFileSync(join(root, "guides", overview.slug, "index.html"), pageHtml(overview));
+console.log("guides", overview.slug);
+
+for (const tool of tools) {
+  const slug = `how-to-${tool.slug}`;
+  const dir = join(root, "guides", slug);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "index.html"),
+    pageHtml({
+      slug,
+      path: `/guides/${slug}/`,
+      title: `How to ${tool.name} | Bindmark`,
+      h1: `How to ${tool.name}`,
+      description: `Use Bindmark to ${tool.name.toLowerCase()}. ${tool.privacy === "device" ? "Runs in this tab. Nothing is uploaded." : "Runs on the press. Deleted after download."}`,
+      crumb: `      <p class="crumb"><a href="/">Home</a> / <a href="/guides/">Guides</a></p>`,
+      html: guideHtml(tool),
+    }),
+  );
+  console.log("guide", slug);
 }
 
 

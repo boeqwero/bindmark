@@ -229,6 +229,9 @@ export function sitemapXml(origin: string): string {
     { loc: `${origin}/`, priority: "1.0" },
     ...TOOLS.map((tool) => ({ loc: `${origin}/${tool.slug}`, priority: "0.8" })),
     ...LEGAL_SLUGS.map((slug) => ({ loc: `${origin}/${slug}/`, priority: "0.4" })),
+    { loc: `${origin}/guides/`, priority: "0.7" },
+    { loc: `${origin}/guides/how-desk-and-press-jobs-work/`, priority: "0.7" },
+    ...TOOLS.map((tool) => ({ loc: `${origin}/guides/how-to-${tool.slug}/`, priority: "0.6" })),
   ];
   const body = urls
     .map(
