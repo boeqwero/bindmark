@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+import json
+import logging
+import os
+import time
+import traceback
+from pathlib import Path
+
+from redis import Redis
+
+from runners import run_compress, run_docx, run_ocr, run_tables
+from runners.common import EngineError
+
+log = logging.getLogger("pdf-engine")
+logging.basicConfig(level=logging.INFO)
+
+TIMEOUTS = {
+    "ocr": 280,
+    "tables": 280,
+    "compress": 80,
+    "docx": 110,
+}
+
+RUNNERS = {
+    "ocr": run_ocr,
+    "tables": run_tables,
+    "compress": run_compress,
+    "docx": run_docx,
+}
+
+
+def _redis() -> Redis:
+    return Redis.from_url(os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/0"), decode_responses=True)
+
+
+def _load(r: Redis, job_id: str) -> dict:
+    raw = r.get(f"job:{job_id}")
+    if not raw:
+        raise EngineError("job record missing")
+    return json.loads(raw)
+
+
+def _save(r: Redis, job: dict) -> None:
+    job["updated_at"] = time.time()
+    r.set(f"job:{job['id']}", json.dumps(job))
+
+
+def run_job(job_id: str) -> str:
+    r = _redis()
+    job = _load(r, job_id)
+    job["status"] = "running"
+    _save(r, job)
+    kind = job.get("kind")
+    runner = RUNNERS.get(kind)
+    if not runner:
+        job["status"] = "error"
+        job["error"] = f"unknown kind {kind}"
+        _save(r, job)
+        return "error"
+    job_dir = Path(os.environ.get("JOB_DIR", "/data/jobs")) / job_id
+    try:
+        result = runner(job_dir, job.get("options") or {}, TIMEOUTS.get(kind, 60))
+        job["status"] = "done"
+        job["output_path"] = str(result.output)
+        job["download_name"] = result.download_name
+        job["bytes_out"] = result.output.stat().st_size
+        job["warning"] = result.warning
+        job["error"] = None
+        _save(r, job)
+        return "done"
+    except EngineError as exc:
+        job["status"] = "error"
+        job["error"] = str(exc)
+        _save(r, job)
+        return "error"
+    except Exception as exc:  # noqa: BLE001
+        log.exception("job %s crashed", job_id)
+        job["status"] = "error"
+        job["error"] = f"engine crashed: {exc}"[:800]
+        job["trace"] = traceback.format_exc()[-2000:]
+        _save(r, job)
+        return "error"
+    finally:
+        ip = job.get("ip")
+        if ip:
+            r.srem(f"run:{ip}", job_id)

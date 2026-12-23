@@ -1,0 +1,10 @@
+redis==5.2.1
+rq==2.1.0
+ocrmypdf==16.10.1
+img2pdf==0.5.1
+pypdf==5.1.0
+pdf2docx==0.5.8
+pandas==2.2.3
+openpyxl==3.1.5
+docling==2.36.0
+pillow==11.0.0

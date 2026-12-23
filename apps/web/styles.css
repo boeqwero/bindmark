@@ -1,0 +1,380 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (print docket) · contrast: pass · v2.0.0
+ * Critique: a job ticket, not a SaaS landing. One workbench, four presses.
+ * Dial: ENERGY 1 / RHYTHM 1 / MOTION 1
+ * waive 7b: accent-ink is paper-warm off-white so the run button reads as ink on a stamp, not a sterile #fff chip
+ */
+:root {
+  --paper: #f3ead8;
+  --ink: #1a1612;
+  --mute: #5a5348;
+  --rule: #c9bda8;
+  --accent: #9e2f16;
+  --accent-ink: #f7ece6;
+  --focus: #9e2f16;
+  --error: #8b1e10;
+  --ready: #1f4d32;
+  --disabled-fill: #d4c6ae;
+  --disabled-ink: #3d3428;
+  --type-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --type-ui: "Segoe UI", system-ui, sans-serif;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --radius: 4px;
+  --measure: 72rem;
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--type-ui);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+a,
+button,
+summary,
+select,
+label,
+input[type="file"],
+input[type="radio"],
+input[type="checkbox"] {
+  cursor: pointer;
+}
+
+:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--space-2) var(--space-3);
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+.mast,
+.work,
+.colophon {
+  width: min(100% - 2rem, var(--measure));
+  margin-inline: auto;
+}
+
+.mast {
+  padding-block: var(--space-5) var(--space-4);
+  border-bottom: 1px dashed var(--rule);
+}
+
+.mark {
+  font-family: var(--type-display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin: 0;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.lede {
+  max-width: 42rem;
+  color: var(--mute);
+  margin: var(--space-3) 0 0;
+}
+
+.work {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-5);
+}
+
+@media (min-width: 56rem) {
+  .work {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+  }
+}
+
+.docket,
+.ticket {
+  min-width: 0;
+}
+
+.jobs {
+  border: 0;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+}
+
+.jobs legend,
+.presets legend,
+.ticket h1 {
+  font-family: var(--type-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--rule);
+  min-height: 44px;
+}
+
+.job:last-of-type {
+  border-bottom: 1px solid var(--rule);
+}
+
+.job strong {
+  display: block;
+  font-weight: 650;
+}
+
+.job span {
+  color: var(--mute);
+}
+
+.job:has(input:checked) span {
+  color: var(--ink);
+}
+
+.job input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: var(--space-1);
+  accent-color: var(--accent);
+}
+
+.stage {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.file-block label,
+.options label,
+.presets legend {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--mute);
+}
+
+input[type="file"],
+select {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.6rem;
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+
+.check {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  min-height: 44px;
+  margin-top: var(--space-3);
+  color: var(--ink);
+}
+
+.check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: var(--space-1);
+  accent-color: var(--accent);
+}
+
+.presets {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.presets label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.run {
+  justify-self: start;
+  min-height: 44px;
+  min-width: 12rem;
+  padding: 0.65rem 1.1rem;
+  font: inherit;
+  font-weight: 650;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  transition: transform var(--dur-micro) cubic-bezier(0.23, 1, 0.32, 1),
+    filter var(--dur-micro) ease;
+}
+
+.run:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.run:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.run:disabled {
+  background: var(--disabled-fill);
+  color: var(--disabled-ink);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+.ticket h1 {
+  margin: 0 0 var(--space-3);
+}
+
+#ticket {
+  border-top: 2px solid var(--ink);
+  padding-top: var(--space-4);
+  min-height: 8rem;
+}
+
+#ticket[data-state="ready"] {
+  border-top-color: var(--ready);
+}
+
+#ticket[data-state="error"] {
+  border-top-color: var(--error);
+}
+
+#ticket p {
+  margin: 0 0 var(--space-3);
+}
+
+.progress {
+  height: 4px;
+  background: var(--rule);
+  overflow: clip;
+  margin: var(--space-3) 0;
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0.15);
+  transform-origin: left center;
+  animation: fill var(--dur-short) linear infinite;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0.12);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run:active:not(:disabled) {
+    transform: none;
+  }
+  .progress > span,
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .progress > span {
+    transform: none;
+    width: 40%;
+  }
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  font-weight: 650;
+  color: var(--paper);
+  background: var(--ready);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+
+.download:hover {
+  filter: brightness(0.95);
+}
+
+.meta {
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+.colophon {
+  border-top: 1px dashed var(--rule);
+  padding-block: var(--space-5) var(--space-6);
+  color: var(--mute);
+}
+
+.colophon p {
+  max-width: 46rem;
+  margin: 0 0 var(--space-3);
+}
+
+.noscript {
+  margin: var(--space-4);
+  color: var(--error);
+}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PDFPaywallFree: OCR, tables, compress, Word</title>
+    <meta
+      name="description"
+      content="Searchable PDFs, table extraction to Excel and CSV, Ghostscript compression, and PDF to Word. Files are deleted after download or 15 minutes."
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to tools</a>
+    <header class="mast">
+      <p class="mark">PDFPaywallFree</p>
+      <p class="lede">
+        Four PDF jobs other sites keep behind a subscription. Your file is
+        deleted when you download it, or after 15 minutes.
+      </p>
+    </header>
+    <main id="work" class="work">
+      <form id="job-form" class="docket" novalidate>
+        <fieldset class="jobs">
+          <legend>Job</legend>
+          <label class="job">
+            <input type="radio" name="kind" value="ocr" checked />
+            <span>
+              <strong>Searchable PDF</strong>
+              Scanned PDF or photo. Tesseract writes a text layer you can select
+              and search.
+            </span>
+          </label>
+          <label class="job">
+            <input type="radio" name="kind" value="tables" />
+            <span>
+              <strong>Tables to Excel and CSV</strong>
+              Receipts, statements, and scanned tables. You get both formats in
+              a zip.
+            </span>
+          </label>
+          <label class="job">
+            <input type="radio" name="kind" value="compress" />
+            <span>
+              <strong>Smart compression</strong>
+              Email, balanced, or print. Ghostscript, no watermark, no extra
+              blur preset.
+            </span>
+          </label>
+          <label class="job">
+            <input type="radio" name="kind" value="docx" />
+            <span>
+              <strong>PDF to Word</strong>
+              Digital PDFs become .docx. Scanned files get a warning; OCR them
+              first.
+            </span>
+          </label>
+        </fieldset>
+
+        <div class="stage">
+          <div class="file-block">
+            <label for="file">File</label>
+            <input
+              id="file"
+              name="file"
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff"
+              required
+            />
+            <p id="file-hint" class="hint">PDF, JPEG, PNG, or TIFF. 40 MB cap.</p>
+          </div>
+
+          <div id="ocr-options" class="options">
+            <label for="lang">OCR languages</label>
+            <select id="lang" name="lang">
+              <option value="eng" selected>English</option>
+              <option value="eng+fra">English + French</option>
+              <option value="eng+deu">English + German</option>
+              <option value="eng+spa">English + Spanish</option>
+              <option value="eng+por">English + Portuguese</option>
+              <option value="eng+ita">English + Italian</option>
+              <option value="fra">French</option>
+              <option value="deu">German</option>
+              <option value="spa">Spanish</option>
+            </select>
+            <label class="check">
+              <input type="checkbox" id="force_ocr" name="force_ocr" value="1" />
+              Redo OCR even if the PDF already has text
+            </label>
+          </div>
+
+          <div id="compress-options" class="options" hidden>
+            <fieldset class="presets">
+              <legend>Compression preset</legend>
+              <label>
+                <input type="radio" name="preset" value="email" />
+                Email (small, 72 dpi)
+              </label>
+              <label>
+                <input type="radio" name="preset" value="balanced" checked />
+                Balanced (150 dpi)
+              </label>
+              <label>
+                <input type="radio" name="preset" value="print" />
+                Print (300 dpi)
+              </label>
+            </fieldset>
+          </div>
+
+          <button type="submit" id="run" class="run">Make searchable PDF</button>
+        </div>
+      </form>
+
+      <section class="ticket" aria-live="polite" aria-atomic="true">
+        <h1>Ticket</h1>
+        <div id="ticket" data-state="empty">
+          <p class="empty">Drop a file and run a job. The ticket fills in here.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="colophon">
+      <p>
+        No account. No ads. Files live on this host only while the job runs,
+        then they are deleted. Do not upload secrets you cannot afford to
+        expose in transit.
+      </p>
+      <p>40 MB upload. Eight jobs per hour per address. One job at a time.</p>
+      <p>PDFPaywallFree. Philimon Qwero. MIT license.</p>
+    </footer>
+    <noscript>
+      <p class="noscript">This workbench needs JavaScript to upload and poll a job.</p>
+    </noscript>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

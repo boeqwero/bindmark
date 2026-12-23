@@ -1,0 +1,20 @@
+# Named-tunnel example. Do not use until a zone exists and the hostname
+# is unused. This account currently has zero Cloudflare zones and zero
+# named tunnels. A quick tunnel does not need this file:
+#   cloudflared tunnel --url http://127.0.0.1:8088
+#
+# Replace TUNNEL_ID and the hostname after `cloudflared tunnel login`
+# and `cloudflared tunnel create pdf-paywall-free`.
+tunnel: TUNNEL_ID
+credentials-file: /etc/cloudflared/TUNNEL_ID.json
+
+ingress:
+  - hostname: pdfpaywallfree.example.com
+    service: http://127.0.0.1:8088
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+      # Long OCR jobs stream through polling, not a single POST timeout,
+      # but uploads can take a while on a slow link.
+      keepAliveTimeout: 90s
+  - service: http_status:404
