@@ -1,6 +1,6 @@
 # Bindmark design
 
-App screen for PDF jobs on a print-shop docket. Not a marketing landing page.
+Swiss studio workbench: catalog of real tools, then a three-zone workspace. Not a purple SaaS landing.
 
 Dial: ENERGY 1 / RHYTHM 2 / MOTION 2
 

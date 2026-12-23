@@ -74,6 +74,8 @@ def test_index_serves_workbench(client):
     assert 'id="job-caption"' in response.text
     assert 'id="file-list"' in response.text
     assert 'id="stations"' in response.text
+    assert 'id="catalog"' in response.text
+    assert 'id="tool-grid"' in response.text
     assert "four hosted presses" not in response.text
 
 

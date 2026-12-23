@@ -25,7 +25,39 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <a class="skip" href="#work">Skip to tools</a>
+    <a class="skip" href="#catalog">Skip to tools</a>
+    <div id="cmdk" class="cmdk" hidden>
+      <div class="cmdk-panel" role="dialog" aria-modal="true" aria-labelledby="cmdk-label">
+        <p id="cmdk-label" class="sr-only">Search tools</p>
+        <input id="cmdk-input" class="cmdk-input" type="search" placeholder="Search tools" autocomplete="off" />
+        <ul id="cmdk-list" class="cmdk-list" role="listbox"></ul>
+      </div>
+    </div>
+    <section id="catalog" class="catalog">
+      <div class="catalog-inner">
+        <p class="catalog-kicker">Bindmark</p>
+        <h2 class="catalog-title">PDF tools that finish the file.</h2>
+        <p class="catalog-lede">
+          Desk jobs stay in this tab. Press jobs delete the file after download.
+          No purple. No blobs. One vermilion action.
+        </p>
+        <div class="catalog-search">
+          <button type="button" id="cmdk-open" class="search-open">
+            Search tools
+            <kbd>Ctrl</kbd><kbd>K</kbd>
+          </button>
+        </div>
+        <div id="stations" class="pills" role="tablist" aria-label="Tool categories">
+          <button type="button" class="pill is-active" data-station-tab="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="pill" data-station-tab="bindery" role="tab" aria-selected="false">Organize</button>
+          <button type="button" class="pill" data-station-tab="press" role="tab" aria-selected="false">Optimize</button>
+          <button type="button" class="pill" data-station-tab="convert" role="tab" aria-selected="false">Convert</button>
+          <button type="button" class="pill" data-station-tab="finish" role="tab" aria-selected="false">Edit</button>
+          <button type="button" class="pill" data-station-tab="vault" role="tab" aria-selected="false">Security</button>
+        </div>
+        <div id="tool-grid" class="tool-grid"></div>
+      </div>
+    </section>
     <header class="mast">
       <div class="mast-bar">
         <h1 class="mark">
@@ -98,7 +130,12 @@
         (OCR, Ghostscript, qpdf, Word) deletes the file after download.
       </p>
     </header>
-    <main id="work" class="work">
+    <main id="work" class="work workspace" hidden>
+      <div class="ws-bar">
+        <button type="button" id="ws-back" class="ghost">All tools</button>
+        <p id="ws-title" class="ws-title">Searchable PDF</p>
+        <p id="ws-file" class="ws-file"></p>
+      </div>
       <form id="job-form" class="docket" novalidate>
         <section class="panel" aria-labelledby="jobs-heading">
           <div class="panel-head">
@@ -163,8 +200,16 @@
                 <span class="job-body"><strong>Smart compression</strong></span>
               </label>
               <label class="job" data-berth="press">
+                <input type="radio" name="kind" value="office" />
+                <span class="job-body"><strong>Office to PDF</strong></span>
+              </label>
+              <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="docx" />
                 <span class="job-body"><strong>PDF to Word</strong></span>
+              </label>
+              <label class="job" data-berth="press">
+                <input type="radio" name="kind" value="pptx" />
+                <span class="job-body"><strong>PDF to PowerPoint</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="images" />
@@ -261,6 +306,7 @@
               </span>
             </div>
             <ol id="file-list" class="file-list" hidden></ol>
+            <ol id="page-grid" class="page-grid" hidden></ol>
             <div id="file-more" class="file-more" hidden>
               <label for="file" class="file-action" id="file-add">Add more</label>
               <button type="button" id="file-clear" class="file-action file-action--quiet">
@@ -345,6 +391,29 @@
             <input id="ranges" name="ranges" type="text" inputmode="numeric" placeholder="1-3,5" autocomplete="off" />
             <p class="hint">Leave blank to keep every page. Example: 1-3,5</p>
           </div>
+          <fieldset class="presets">
+            <legend>Split mode</legend>
+            <label class="preset">
+              <input type="radio" name="split_mode" value="range" checked />
+              <span class="preset-text"><strong>Custom range</strong><span class="preset-note">One PDF, or separate files.</span></span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="split_mode" value="every" />
+              <span class="preset-text"><strong>Every N pages</strong><span class="preset-note">Zip of fixed-size parts.</span></span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="split_mode" value="all" />
+              <span class="preset-text"><strong>Every page</strong><span class="preset-note">One PDF per page, zipped.</span></span>
+            </label>
+          </fieldset>
+          <div class="field">
+            <label for="split-every">Pages per file</label>
+            <input id="split-every" name="every" type="number" min="1" value="1" />
+          </div>
+          <label class="check">
+            <input type="checkbox" id="split-separate" name="pack" value="separate" />
+            <span><strong>Export selected pages as separate PDFs</strong></span>
+          </label>
         </div>
 
         <div id="pages-options" class="panel options" hidden>
@@ -407,6 +476,46 @@
               <button type="button" class="chip" data-stamp="COPY">Copy</button>
             </div>
           </div>
+          <div class="field">
+            <span class="field-label">Watermark position</span>
+            <div id="wm-place" class="place-grid" role="group" aria-label="Watermark position">
+              <button type="button" class="place" data-place="tl">TL</button>
+              <button type="button" class="place" data-place="tm">TM</button>
+              <button type="button" class="place" data-place="tr">TR</button>
+              <button type="button" class="place is-on" data-place="mm">MM</button>
+              <button type="button" class="place" data-place="ml">ML</button>
+              <button type="button" class="place" data-place="mr">MR</button>
+              <button type="button" class="place" data-place="bl">BL</button>
+              <button type="button" class="place" data-place="bm">BM</button>
+              <button type="button" class="place" data-place="br">BR</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="wm-angle">Rotation (deg)</label>
+            <input id="wm-angle" type="number" value="32" />
+          </div>
+          <div class="field">
+            <label for="wm-opacity">Opacity</label>
+            <input id="wm-opacity" type="range" min="5" max="80" value="18" />
+          </div>
+          <div class="field">
+            <label for="number-format">Number format</label>
+            <input id="number-format" type="text" value="Page {n} of {total}" />
+          </div>
+          <div class="field">
+            <span class="field-label">Number position</span>
+            <div id="num-place" class="place-grid" role="group" aria-label="Number position">
+              <button type="button" class="place" data-nplace="tl">TL</button>
+              <button type="button" class="place" data-nplace="tm">TM</button>
+              <button type="button" class="place" data-nplace="tr">TR</button>
+              <button type="button" class="place" data-nplace="ml">ML</button>
+              <button type="button" class="place" data-nplace="mm">MM</button>
+              <button type="button" class="place" data-nplace="mr">MR</button>
+              <button type="button" class="place" data-nplace="bl">BL</button>
+              <button type="button" class="place is-on" data-nplace="bm">BM</button>
+              <button type="button" class="place" data-nplace="br">BR</button>
+            </div>
+          </div>
           <label class="check">
             <input type="checkbox" id="page-numbers" name="page_numbers" value="1" />
             <span>
@@ -460,6 +569,76 @@
               <option value="jpeg">JPEG</option>
             </select>
           </div>
+          <label class="check">
+            <input type="checkbox" id="extract-embedded" value="1" />
+            <span>
+              <strong>Extract embedded images instead</strong>
+              <span class="check-note">Uses the press extract-images job, not a page raster.</span>
+            </span>
+          </label>
+        </div>
+
+        <div id="img2pdf-options" class="panel options" hidden>
+          <h2 class="section-title">Image pages</h2>
+          <div class="field">
+            <label for="img-paper">Page size</label>
+            <select id="img-paper" name="paper">
+              <option value="fit" selected>Fit image</option>
+              <option value="a4">A4</option>
+              <option value="letter">US Letter</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="img-orient">Orientation</label>
+            <select id="img-orient" name="orientation">
+              <option value="portrait" selected>Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="img-margin">Margins</label>
+            <select id="img-margin" name="img_margin">
+              <option value="none" selected>None</option>
+              <option value="small">Small</option>
+              <option value="big">Big</option>
+            </select>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="img-merge" name="merge_images" value="1" checked />
+            <span><strong>Merge all images into one PDF</strong></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="img-camera" />
+            <span><strong>Use camera when choosing a file</strong><span class="check-note">Scan a page, then run Images to PDF. No auto-crop.</span></span>
+          </label>
+        </div>
+
+        <div id="pdfa-options" class="panel options" hidden>
+          <h2 class="section-title">PDF/A level</h2>
+          <fieldset class="presets">
+            <legend>Conformance</legend>
+            <label class="preset">
+              <input type="radio" name="pdfa" value="1" />
+              <span class="preset-text"><strong>PDF/A-1b</strong><span class="preset-note">Oldest archive profile.</span></span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="pdfa" value="2" checked />
+              <span class="preset-text"><strong>PDF/A-2b</strong><span class="preset-note">Recommended Ghostscript profile.</span></span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="pdfa" value="3" />
+              <span class="preset-text"><strong>PDF/A-3b</strong><span class="preset-note">Allows embedded files.</span></span>
+            </label>
+          </fieldset>
+        </div>
+
+        <div id="merge-options" class="panel options" hidden>
+          <h2 class="section-title">Merge order</h2>
+          <div class="chip-row">
+            <button type="button" class="chip" id="sort-az">A–Z</button>
+            <button type="button" class="chip" id="sort-za">Z–A</button>
+          </div>
+          <p class="hint">Or drag files in the list. Sort uses the file name.</p>
         </div>
 
         <div id="crop-options" class="panel options" hidden>
@@ -512,6 +691,20 @@
               Used once on the press, written to a short-lived file next to the job,
               then deleted. Bindmark will not try other passwords.
             </p>
+          </div>
+          <div id="protect-flags">
+            <label class="check">
+              <input type="checkbox" id="deny-print" />
+              <span><strong>Disable printing</strong></span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="deny-modify" checked />
+              <span><strong>Disable modifying</strong></span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="deny-extract" checked />
+              <span><strong>Disable copying</strong></span>
+            </label>
           </div>
         </div>
 

@@ -99,6 +99,93 @@
     };
   }
 
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i += 1) {
+      crc ^= bytes[i];
+      for (let bit = 0; bit < 8; bit += 1) {
+        crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+      }
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function concatBytes(parts) {
+    const total = parts.reduce((sum, part) => sum + part.length, 0);
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const part of parts) {
+      out.set(part, offset);
+      offset += part.length;
+    }
+    return out;
+  }
+
+  function le16(n) {
+    return new Uint8Array([n & 255, (n >>> 8) & 255]);
+  }
+
+  function le32(n) {
+    return new Uint8Array([n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]);
+  }
+
+  function zipStore(files) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    const centrals = [];
+    let offset = 0;
+    for (const file of files) {
+      const name = encoder.encode(file.name.replace(/\\/g, "/"));
+      const data = file.data;
+      const crc = crc32(data);
+      const local = concatBytes([
+        new Uint8Array([0x50, 0x4b, 0x03, 0x04, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        le32(crc),
+        le32(data.length),
+        le32(data.length),
+        le16(name.length),
+        le16(0),
+        name,
+        data,
+      ]);
+      const central = concatBytes([
+        new Uint8Array([0x50, 0x4b, 0x01, 0x02, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        le32(crc),
+        le32(data.length),
+        le32(data.length),
+        le16(name.length),
+        le16(0),
+        le16(0),
+        le16(0),
+        le16(0),
+        le32(0),
+        le32(offset),
+        name,
+      ]);
+      chunks.push(local);
+      centrals.push(central);
+      offset += local.length;
+    }
+    const centralDir = concatBytes(centrals);
+    const end = concatBytes([
+      new Uint8Array([0x50, 0x4b, 0x05, 0x06, 0, 0, 0, 0]),
+      le16(files.length),
+      le16(files.length),
+      le32(centralDir.length),
+      le32(offset),
+      le16(0),
+    ]);
+    return new Blob([concatBytes([...chunks, centralDir, end])], { type: "application/zip" });
+  }
+
+  async function pdfBytes(doc) {
+    return doc.save({
+      useObjectStreams: true,
+      addDefaultPage: false,
+      updateFieldAppearances: false,
+    });
+  }
+
   async function pagesIn(file) {
     const src = await loadPdf(file);
     return src.getPageCount();
@@ -106,28 +193,102 @@
 
   async function merge(files, options) {
     if (files.length < 2) throw new Error("Merge needs at least two PDFs.");
+    let list = Array.from(files);
+    const sort = String(options.sort || "");
+    if (sort === "az") list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "za") list = list.slice().sort((a, b) => b.name.localeCompare(a.name));
     const out = await PDFDocument.create();
-    for (let i = 0; i < files.length; i += 1) {
-      await report(options, i + 1, files.length, "Stacking PDFs");
-      const src = await loadPdf(files[i]);
+    for (let i = 0; i < list.length; i += 1) {
+      await report(options, i + 1, list.length, "Stacking PDFs");
+      const src = await loadPdf(list[i]);
       const copied = await out.copyPages(src, src.getPageIndices());
       copied.forEach((page) => out.addPage(page));
     }
-    await report(options, files.length, files.length, "Writing PDF");
+    await report(options, list.length, list.length, "Writing PDF");
     return savePdf(out, "merged.pdf");
   }
 
   async function split(files, options) {
     const src = await loadPdf(files[0]);
     const count = src.getPageCount();
+    const mode = String(options.mode || "range");
+    if (mode === "all") {
+      const entries = [];
+      for (let i = 0; i < count; i += 1) {
+        await report(options, i + 1, count, "Splitting pages");
+        const doc = await PDFDocument.create();
+        const copied = await doc.copyPages(src, [i]);
+        copied.forEach((page) => doc.addPage(page));
+        entries.push({
+          name: `page-${String(i + 1).padStart(3, "0")}.pdf`,
+          data: await pdfBytes(doc),
+        });
+      }
+      return {
+        blob: zipStore(entries),
+        name: "pages.zip",
+        warning: `${count} separate PDFs.`,
+      };
+    }
+    if (mode === "every") {
+      const every = Math.max(1, Number.parseInt(options.every || "1", 10) || 1);
+      const entries = [];
+      let part = 1;
+      for (let start = 0; start < count; start += every) {
+        const slice = [];
+        for (let i = start; i < Math.min(count, start + every); i += 1) slice.push(i);
+        await report(options, part, Math.ceil(count / every), "Splitting ranges");
+        const doc = await PDFDocument.create();
+        const copied = await doc.copyPages(src, slice);
+        copied.forEach((page) => doc.addPage(page));
+        entries.push({
+          name: `part-${String(part).padStart(2, "0")}.pdf`,
+          data: await pdfBytes(doc),
+        });
+        part += 1;
+      }
+      return {
+        blob: zipStore(entries),
+        name: "split.zip",
+        warning: `${entries.length} PDF${entries.length === 1 ? "" : "s"} of ${every} page${every === 1 ? "" : "s"} each.`,
+      };
+    }
     const keep = parseRanges(options.ranges, count);
     if (!keep.length) throw new Error("No pages were selected.");
+    const asZip = String(options.pack || "") === "separate";
+    if (asZip) {
+      const entries = [];
+      for (let i = 0; i < keep.length; i += 1) {
+        await report(options, i + 1, keep.length, "Extracting pages");
+        const doc = await PDFDocument.create();
+        const copied = await doc.copyPages(src, [keep[i]]);
+        copied.forEach((page) => doc.addPage(page));
+        entries.push({
+          name: `page-${String(keep[i] + 1).padStart(3, "0")}.pdf`,
+          data: await pdfBytes(doc),
+        });
+      }
+      return { blob: zipStore(entries), name: "extracted.zip", warning: "" };
+    }
     await report(options, 1, 2, "Copying pages");
     const out = await PDFDocument.create();
-    const pages = await out.copyPages(src, keep);
-    pages.forEach((page) => out.addPage(page));
+    const copied = await out.copyPages(src, keep);
+    copied.forEach((page) => out.addPage(page));
     await report(options, 2, 2, "Writing PDF");
     return savePdf(out, keep.length === count ? "copy.pdf" : "extracted.pdf");
+  }
+
+  function parseRotateMap(text) {
+    const map = new Map();
+    String(text || "")
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .forEach((part) => {
+        const [page, angle] = part.split(":").map((bit) => Number.parseInt(bit, 10));
+        if (Number.isFinite(page) && Number.isFinite(angle)) map.set(page - 1, ((angle % 360) + 360) % 360);
+      });
+    return map;
   }
 
   async function pages(files, options) {
@@ -142,21 +303,29 @@
     const rotateOn = String(options.rotatePages || "").trim()
       ? new Set(parseRanges(options.rotatePages, count))
       : null;
+    const rotateMap = parseRotateMap(options.rotateMap);
+    const blanks = Math.max(0, Number.parseInt(options.blank || "0", 10) || 0);
     let order = parseOrder(options.order, count).filter((index) => !drop.has(index));
     if (!order.length) {
       order = Array.from({ length: count }, (_, i) => i).filter((index) => !drop.has(index));
     }
-    if (!order.length) throw new Error("That would delete every page.");
+    if (!order.length && !blanks) throw new Error("That would delete every page.");
     await report(options, 1, 2, "Editing pages");
     const out = await PDFDocument.create();
-    const copied = await out.copyPages(src, order);
-    copied.forEach((page, i) => {
-      const sourceIndex = order[i];
-      if (rotateBy && (!rotateOn || rotateOn.has(sourceIndex))) {
-        page.setRotation(degrees(((page.getRotation().angle || 0) + rotateBy + 360) % 360));
-      }
-      out.addPage(page);
-    });
+    if (order.length) {
+      const copied = await out.copyPages(src, order);
+      copied.forEach((page, i) => {
+        const sourceIndex = order[i];
+        let extra = rotateMap.has(sourceIndex) ? rotateMap.get(sourceIndex) : 0;
+        if (rotateBy && (!rotateOn || rotateOn.has(sourceIndex))) extra += rotateBy;
+        if (extra) {
+          page.setRotation(degrees(((page.getRotation().angle || 0) + extra + 360) % 360));
+        }
+        out.addPage(page);
+      });
+    }
+    const size = src.getPage(0).getSize();
+    for (let i = 0; i < blanks; i += 1) out.addPage([size.width, size.height]);
     await report(options, 2, 2, "Writing PDF");
     return savePdf(out, "pages.pdf");
   }
@@ -171,6 +340,16 @@
     });
   }
 
+  function gridPoint(code, width, height, tw, th) {
+    const col = code.includes("l") ? 0 : code.includes("r") ? 2 : 1;
+    const row = code.includes("t") ? 2 : code.includes("b") ? 0 : 1;
+    const xPad = 28;
+    const yPad = 24;
+    const x = col === 0 ? xPad : col === 2 ? width - xPad - tw : (width - tw) / 2;
+    const y = row === 0 ? yPad : row === 2 ? height - yPad - th : (height - th) / 2;
+    return { x: Math.max(12, x), y: Math.max(12, y) };
+  }
+
   async function stamp(files, options) {
     const src = await loadPdf(files[0]);
     const font = await src.embedFont(StandardFonts.Helvetica);
@@ -178,12 +357,21 @@
     const numbers = !!options.pageNumbers;
     const bates = String(options.bates || "").trim();
     const start = Number.parseInt(options.batesStart || "1", 10) || 1;
+    const format = String(options.numberFormat || "Page {n} of {total}");
+    const place = String(options.place || "mm");
+    const numberPlace = String(options.numberPlace || "bm");
+    const angle = Number.parseFloat(options.angle || "32") || 0;
+    const opacity = Math.min(1, Math.max(0.05, Number.parseFloat(options.opacity || "0.18") || 0.18));
+    const fontSize = Math.max(8, Number.parseInt(options.fontSize || "9", 10) || 9);
     if (!mark && !numbers && !bates) {
       throw new Error("Add a watermark, page numbers, or a Bates prefix.");
     }
+    const range = String(options.stampRange || "").trim();
     const all = src.getPages();
     const count = all.length;
+    const onPages = range ? new Set(parseRanges(range, count)) : null;
     for (let index = 0; index < count; index += 1) {
+      if (onPages && !onPages.has(index)) continue;
       if (index === 0 || index % 8 === 0) {
         await report(options, index + 1, count, "Stamping pages");
       }
@@ -191,24 +379,33 @@
       const { width, height } = page.getSize();
       if (mark) {
         const size = mark.length > 24 ? 18 : 28;
+        const tw = font.widthOfTextAtSize(mark, size);
+        const at = gridPoint(place, width, height, tw, size);
         page.drawText(mark, {
-          x: Math.max(24, width / 2 - font.widthOfTextAtSize(mark, size) / 2),
-          y: height / 2,
+          x: at.x,
+          y: at.y,
           size,
           font,
-          color: rgb(0.62, 0.18, 0.09),
-          opacity: 0.18,
-          rotate: degrees(32),
+          color: rgb(0.9, 0.2, 0.18),
+          opacity,
+          rotate: degrees(angle),
         });
       }
+      const n = index + 1;
       const bits = [];
-      if (numbers) bits.push(`Page ${index + 1} of ${count}`);
+      if (numbers) {
+        bits.push(
+          format
+            .replaceAll("{n}", String(n))
+            .replaceAll("{total}", String(count)),
+        );
+      }
       if (bates) bits.push(`${bates}${String(start + index).padStart(4, "0")}`);
       if (bits.length) {
         const line = bits.join("  ·  ");
-        const size = 9;
-        const textWidth = font.widthOfTextAtSize(line, size);
-        drawLine(page, font, line, Math.max(24, (width - textWidth) / 2), 18, size);
+        const tw = font.widthOfTextAtSize(line, fontSize);
+        const at = gridPoint(numberPlace, width, height, tw, fontSize);
+        drawLine(page, font, line, at.x, at.y, fontSize);
       }
     }
     await report(options, count, count, "Writing PDF");
@@ -240,15 +437,57 @@
 
   async function imagesToPdf(files, options) {
     if (!files.length) throw new Error("Choose at least one image.");
-    const out = await PDFDocument.create();
-    for (let i = 0; i < files.length; i += 1) {
-      await report(options, i + 1, files.length, "Placing images");
-      const packed = await imageToPngBytes(files[i]);
-      const image =
-        packed.kind === "jpg" ? await out.embedJpg(packed.bytes) : await out.embedPng(packed.bytes);
-      const page = out.addPage([image.width, image.height]);
-      page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+    const paper = String(options.paper || "fit");
+    const orientation = String(options.orientation || "portrait");
+    const marginKey = String(options.margin || "none");
+    const merge = String(options.mergeImages || "1") !== "0";
+    const papers = { a4: [595.28, 841.89], letter: [612, 792] };
+    const margin = marginKey === "big" ? 72 : marginKey === "small" ? 36 : 0;
+
+    async function oneDoc(list) {
+      const out = await PDFDocument.create();
+      for (let i = 0; i < list.length; i += 1) {
+        await report(options, i + 1, list.length, "Placing images");
+        const packed = await imageToPngBytes(list[i]);
+        const image =
+          packed.kind === "jpg" ? await out.embedJpg(packed.bytes) : await out.embedPng(packed.bytes);
+        let pageW = image.width;
+        let pageH = image.height;
+        if (paper !== "fit" && papers[paper]) {
+          pageW = papers[paper][0];
+          pageH = papers[paper][1];
+          if (orientation === "landscape") [pageW, pageH] = [pageH, pageW];
+        } else if (orientation === "landscape" && pageH > pageW) {
+          [pageW, pageH] = [pageH, pageW];
+        }
+        const page = out.addPage([pageW, pageH]);
+        const boxW = Math.max(36, pageW - margin * 2);
+        const boxH = Math.max(36, pageH - margin * 2);
+        const scale = Math.min(boxW / image.width, boxH / image.height);
+        const w = image.width * scale;
+        const h = image.height * scale;
+        page.drawImage(image, {
+          x: (pageW - w) / 2,
+          y: (pageH - h) / 2,
+          width: w,
+          height: h,
+        });
+      }
+      return out;
     }
+
+    if (!merge && files.length > 1) {
+      const entries = [];
+      for (let i = 0; i < files.length; i += 1) {
+        const doc = await oneDoc([files[i]]);
+        entries.push({
+          name: `image-${String(i + 1).padStart(2, "0")}.pdf`,
+          data: await pdfBytes(doc),
+        });
+      }
+      return { blob: zipStore(entries), name: "images.zip", warning: "" };
+    }
+    const out = await oneDoc(files);
     await report(options, files.length, files.length, "Writing PDF");
     return savePdf(out, "images.pdf");
   }

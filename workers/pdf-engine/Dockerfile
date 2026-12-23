@@ -24,6 +24,8 @@ RUN apt-get update \
         pngquant \
         unpaper \
         poppler-utils \
+        libreoffice-nogui \
+        fonts-liberation \
         libgl1 \
         libglib2.0-0 \
         libgomp1 \

@@ -7,7 +7,9 @@ On this device (no upload):
 1. **Merge, split, reverse, crop, compare** PDFs.
 2. **Rotate, reorder, delete** pages.
 3. **Watermark, page numbers, Bates** stamp.
-4. **Images to PDF** (JPEG, PNG, WebP).
+4. **Images to PDF** (JPEG, PNG, WebP) with page size, orientation, and margins.
+5. **Office to PDF** (Word, PowerPoint, Excel via LibreOffice).
+6. **PDF to PowerPoint** (one image slide per page).
 
 On the press (queued, then deleted):
 

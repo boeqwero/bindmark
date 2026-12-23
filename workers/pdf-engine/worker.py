@@ -17,7 +17,9 @@ from runners import (
     run_grayscale,
     run_images,
     run_ocr,
+    run_office,
     run_pdfa,
+    run_pptx,
     run_protect,
     run_repair,
     run_tables,
@@ -43,6 +45,8 @@ TIMEOUTS = {
     "extractimg": 90,
     "text": 60,
     "protect": 60,
+    "office": 120,
+    "pptx": 90,
 }
 
 RUNNERS = {
@@ -59,6 +63,8 @@ RUNNERS = {
     "extractimg": run_extractimg,
     "text": run_text,
     "protect": run_protect,
+    "office": run_office,
+    "pptx": run_pptx,
 }
 
 
@@ -94,7 +100,7 @@ def run_job(job_id: str) -> str:
     job_dir = Path(os.environ.get("JOB_DIR", "/data/jobs")) / job_id
     try:
         src = next(iter(sorted(job_dir.glob("input.*"))), None)
-        if src and src.suffix.lower() == ".pdf" and kind != "unlock":
+        if src and src.suffix.lower() == ".pdf" and kind not in {"unlock", "office"}:
             assert_page_cap(src)
         result = runner(job_dir, job.get("options") or {}, TIMEOUTS.get(kind, 60))
         job["status"] = "done"

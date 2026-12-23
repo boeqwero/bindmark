@@ -9,6 +9,9 @@ def run_pdfa(job_dir: Path, options: dict, timeout: int) -> Result:
     src = first_input(job_dir)
     if src.suffix.lower() != ".pdf":
         raise EngineError("PDF/A conversion needs a PDF")
+    level = str(options.get("pdfa") or "2")
+    if level not in {"1", "2", "3"}:
+        level = "2"
     out = job_dir / "pdfa.pdf"
     run_cmd(
         [
@@ -18,7 +21,7 @@ def run_pdfa(job_dir: Path, options: dict, timeout: int) -> Result:
             "-dQUIET",
             "-dBATCH",
             "-dSAFER",
-            "-dPDFA=2",
+            f"-dPDFA={level}",
             "-dPDFACompatibilityPolicy=1",
             "-sColorConversionStrategy=RGB",
             "-dCompatibilityLevel=1.7",
@@ -33,7 +36,7 @@ def run_pdfa(job_dir: Path, options: dict, timeout: int) -> Result:
         output=out,
         download_name="archive.pdf",
         warning=(
-            "This is Ghostscript PDF/A-2b without a custom ICC profile. "
+            f"This is Ghostscript PDF/A-{level}b without a custom ICC profile. "
             "Some archives still want a validator pass; check the file before you deposit it."
         ),
     )

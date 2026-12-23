@@ -344,6 +344,32 @@ const JOBS = {
     berth: "press",
     station: "vault",
   },
+  office: {
+    name: "Office to PDF",
+    blurb: "Word, PowerPoint, or Excel through LibreOffice.",
+    run: "Convert to PDF",
+    result: "A PDF from the office file",
+    accepts: "DOC, DOCX, PPT, PPTX, XLS, XLSX",
+    hint: "Office files only.",
+    accept: ".doc,.docx,.ppt,.pptx,.xls,.xlsx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    extensions: [".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx"],
+    limitText: "Up to 2 minutes",
+    berth: "press",
+    station: "convert",
+  },
+  pptx: {
+    name: "PDF to PowerPoint",
+    blurb: "One image slide per page. Text is not editable.",
+    run: "Make a PowerPoint",
+    result: "A .pptx of page images",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 90 seconds",
+    berth: "press",
+    station: "convert",
+  },
 };
 
 const BUSY_PHASES = new Set(["uploading", "queued", "running", "downloading"]);
@@ -671,6 +697,7 @@ function validateFiles(files, kind) {
     if (!allowed.includes(extensionOf(file.name))) {
       if (pdfNeeded(kind)) return "This job needs a PDF.";
       if (kind === "img2pdf") return "Use JPEG, PNG, or WebP for this job.";
+    if (kind === "office") return "Use a Word, PowerPoint, or Excel file.";
       return "Use a PDF, JPEG, PNG, or TIFF for this job.";
     }
   }
@@ -966,6 +993,10 @@ function runningLine(job) {
       return "Extracting text with Poppler.";
     case "protect":
       return "Encrypting the PDF with the password you set.";
+    case "office":
+      return "LibreOffice is writing a PDF.";
+    case "pptx":
+      return "Rendering pages into PowerPoint slides.";
     default:
       return "Working on your file.";
   }
@@ -1295,6 +1326,18 @@ function syncKind() {
   unlockOptions.hidden = kind !== "unlock" && kind !== "protect";
   const cropOptions = document.getElementById("crop-options");
   if (cropOptions) cropOptions.hidden = kind !== "crop";
+  const img2pdfOptions = document.getElementById("img2pdf-options");
+  if (img2pdfOptions) img2pdfOptions.hidden = kind !== "img2pdf";
+  const pdfaOptions = document.getElementById("pdfa-options");
+  if (pdfaOptions) pdfaOptions.hidden = kind !== "pdfa";
+  const mergeOptions = document.getElementById("merge-options");
+  if (mergeOptions) mergeOptions.hidden = kind !== "merge";
+  const protectFlags = document.getElementById("protect-flags");
+  if (protectFlags) protectFlags.hidden = kind !== "protect";
+  const wsTitle = document.getElementById("ws-title");
+  if (wsTitle) wsTitle.textContent = job.name;
+  const wsFile = document.getElementById("ws-file");
+  if (wsFile) wsFile.textContent = filesLine();
   const passwordLabel = document.getElementById("password-heading");
   const passwordHint = document.getElementById("password-hint");
   if (passwordLabel) {
@@ -1354,6 +1397,7 @@ function setFiles(list) {
   syncFileUI();
   if (state.phase === "empty") renderEmpty();
   inspectAttachedPdfs();
+  renderPageGrid();
 }
 
 function moveFile(index, dir) {
@@ -1458,9 +1502,6 @@ function revealTicket() {
 }
 
 function deviceOptions(kind) {
-  if (kind === "split") {
-    return { ranges: document.getElementById("ranges").value };
-  }
   if (kind === "pages") {
     const rotate = form.querySelector('input[name="rotate"]:checked');
     return {
@@ -1468,19 +1509,48 @@ function deviceOptions(kind) {
       rotatePages: document.getElementById("rotate-pages").value,
       remove: document.getElementById("remove-pages").value,
       order: document.getElementById("page-order").value,
-    };
-  }
-  if (kind === "stamp") {
-    return {
-      watermark: document.getElementById("watermark").value,
-      pageNumbers: document.getElementById("page-numbers").checked,
-      bates: document.getElementById("bates").value,
-      batesStart: document.getElementById("bates-start").value,
+      rotateMap: state.rotateMap || "",
     };
   }
   if (kind === "crop") {
     const margin = form.querySelector('input[name="margin"]:checked');
     return { margin: margin ? margin.value : "0" };
+  }
+  if (kind === "merge") {
+    return { sort: state.mergeSort || "" };
+  }
+  if (kind === "split") {
+    const mode = form.querySelector('input[name="split_mode"]:checked');
+    const pack = document.getElementById("split-separate");
+    return {
+      mode: mode ? mode.value : "range",
+      every: document.getElementById("split-every").value,
+      ranges: document.getElementById("ranges").value,
+      pack: pack && pack.checked ? "separate" : "",
+    };
+  }
+  if (kind === "img2pdf") {
+    return {
+      paper: document.getElementById("img-paper").value,
+      orientation: document.getElementById("img-orient").value,
+      margin: document.getElementById("img-margin").value,
+      mergeImages: document.getElementById("img-merge").checked ? "1" : "0",
+    };
+  }
+  if (kind === "stamp") {
+    const wm = document.querySelector("#wm-place .place.is-on");
+    const np = document.querySelector("#num-place .place.is-on");
+    return {
+      watermark: document.getElementById("watermark").value,
+      pageNumbers: document.getElementById("page-numbers").checked,
+      bates: document.getElementById("bates").value,
+      batesStart: document.getElementById("bates-start").value,
+      place: wm ? wm.dataset.place : "mm",
+      numberPlace: np ? np.dataset.nplace : "bm",
+      angle: document.getElementById("wm-angle").value,
+      opacity: String((Number(document.getElementById("wm-opacity").value) || 18) / 100),
+      numberFormat: document.getElementById("number-format").value,
+    };
   }
   return {};
 }
@@ -1595,6 +1665,18 @@ function startJob() {
   }
   if (kind === "unlock" || kind === "protect") {
     data.set("password", document.getElementById("pdf-password").value || "");
+  }
+  if (kind === "protect") {
+    data.set("deny_print", document.getElementById("deny-print").checked ? "1" : "0");
+    data.set("deny_modify", document.getElementById("deny-modify").checked ? "1" : "0");
+    data.set("deny_extract", document.getElementById("deny-extract").checked ? "1" : "0");
+  }
+  if (kind === "pdfa") {
+    const level = form.querySelector('input[name="pdfa"]:checked');
+    data.set("pdfa", level ? level.value : "2");
+  }
+  if (kind === "images" && document.getElementById("extract-embedded") && document.getElementById("extract-embedded").checked) {
+    data.set("kind", "extractimg");
   }
 
   const token = ++state.token;
@@ -1991,6 +2073,29 @@ function pickKind(kind) {
 
 form.addEventListener("change", (event) => {
   if (event.target.name === "kind") syncKind();
+  if (event.target.id === "img-camera") {
+    fileInput.setAttribute("capture", event.target.checked ? "environment" : "");
+    if (!event.target.checked) fileInput.removeAttribute("capture");
+  }
+});
+
+document.querySelectorAll("#sort-az, #sort-za").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.mergeSort = btn.id === "sort-az" ? "az" : "za";
+    const files = state.files.slice().sort((a, b) =>
+      btn.id === "sort-az" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
+    );
+    setFiles(files);
+  });
+});
+
+document.addEventListener("click", (event) => {
+  const place = event.target.closest(".place");
+  if (!place) return;
+  const grid = place.parentElement;
+  if (!grid) return;
+  grid.querySelectorAll(".place").forEach((el) => el.classList.remove("is-on"));
+  place.classList.add("is-on");
 });
 
 form.addEventListener("submit", (event) => {
@@ -2200,6 +2305,208 @@ function applyStation(station) {
   document.querySelectorAll(".jobs").forEach((group) => {
     group.hidden = ![...group.querySelectorAll(".job")].some((row) => !row.hidden);
   });
+  document.querySelectorAll(".tool-card").forEach((card) => {
+    const job = JOBS[card.dataset.kind];
+    card.hidden = !(next === "all" || (job && job.station === next));
+  });
+}
+
+function showCatalog() {
+  const catalog = document.getElementById("catalog");
+  const work = document.getElementById("work");
+  if (catalog) catalog.hidden = false;
+  if (work) work.hidden = true;
+  if (location.hash && location.hash !== "#catalog") {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+}
+
+function showWorkspace(kind) {
+  const catalog = document.getElementById("catalog");
+  const work = document.getElementById("work");
+  if (catalog) catalog.hidden = true;
+  if (work) work.hidden = false;
+  const radio = form.querySelector(`input[name="kind"][value="${kind}"]`);
+  if (radio) {
+    radio.checked = true;
+    syncKind();
+  }
+  work.scrollIntoView({ block: "start" });
+}
+
+function renderCatalog() {
+  const grid = document.getElementById("tool-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  Object.keys(JOBS).forEach((kind) => {
+    const job = JOBS[kind];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tool-card";
+    btn.dataset.kind = kind;
+    btn.dataset.berth = job.berth;
+    btn.innerHTML = `<span class="tool-mark" aria-hidden="true"></span><strong>${escapeHtml(job.name)}</strong><span>${escapeHtml(job.blurb)}</span>`;
+    btn.addEventListener("click", () => {
+      showWorkspace(kind);
+      history.replaceState(null, "", `#/${kind}`);
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function initCatalog() {
+  renderCatalog();
+  const back = document.getElementById("ws-back");
+  if (back) back.addEventListener("click", showCatalog);
+  const hash = location.hash.replace(/^#\/?/, "");
+  if (hash && JOBS[hash]) showWorkspace(hash);
+  else showCatalog();
+  window.addEventListener("hashchange", () => {
+    const next = location.hash.replace(/^#\/?/, "");
+    if (next && JOBS[next]) showWorkspace(next);
+    else showCatalog();
+  });
+}
+
+function initCmdk() {
+  const overlay = document.getElementById("cmdk");
+  const input = document.getElementById("cmdk-input");
+  const list = document.getElementById("cmdk-list");
+  const openBtn = document.getElementById("cmdk-open");
+  if (!overlay || !input || !list) return;
+  let active = 0;
+  function items() {
+    const q = input.value.trim().toLowerCase();
+    return Object.keys(JOBS).filter((kind) => {
+      const job = JOBS[kind];
+      const hay = `${job.name} ${job.blurb} ${kind}`.toLowerCase();
+      return !q || hay.includes(q);
+    });
+  }
+  function paint() {
+    const keys = items();
+    if (active >= keys.length) active = 0;
+    list.innerHTML = keys
+      .map(
+        (kind, i) =>
+          `<li><button type="button" class="${i === active ? "is-active" : ""}" data-kind="${kind}">${escapeHtml(JOBS[kind].name)}</button></li>`,
+      )
+      .join("");
+  }
+  function open() {
+    overlay.hidden = false;
+    input.value = "";
+    active = 0;
+    paint();
+    input.focus();
+  }
+  function close() {
+    overlay.hidden = true;
+  }
+  function choose(kind) {
+    close();
+    showWorkspace(kind);
+    history.replaceState(null, "", `#/${kind}`);
+  }
+  if (openBtn) openBtn.addEventListener("click", open);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+  list.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-kind]");
+    if (btn) choose(btn.dataset.kind);
+  });
+  input.addEventListener("input", () => {
+    active = 0;
+    paint();
+  });
+  input.addEventListener("keydown", (event) => {
+    const keys = items();
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      active = (active + 1) % Math.max(keys.length, 1);
+      paint();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      active = (active - 1 + keys.length) % Math.max(keys.length, 1);
+      paint();
+    } else if (event.key === "Enter" && keys[active]) {
+      event.preventDefault();
+      choose(keys[active]);
+    } else if (event.key === "Escape") {
+      close();
+    }
+  });
+  window.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (overlay.hidden) open();
+      else close();
+    }
+  });
+}
+
+async function ensurePdfJs() {
+  if (window.pdfjsLib) return window.pdfjsLib;
+  await loadScript("/vendor/pdf.min.js");
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.js";
+  }
+  return window.pdfjsLib;
+}
+
+async function renderPageGrid() {
+  const grid = document.getElementById("page-grid");
+  if (!grid) return;
+  const kind = selectedKind();
+  const file = state.files[0];
+  const want = (kind === "pages" || kind === "split") && file && extensionOf(file.name) === ".pdf";
+  if (!want) {
+    grid.hidden = true;
+    grid.innerHTML = "";
+    return;
+  }
+  try {
+    const pdfjs = await ensurePdfJs();
+    if (!pdfjs) return;
+    const data = await file.arrayBuffer();
+    const pdf = await pdfjs.getDocument({ data }).promise;
+    grid.innerHTML = "";
+    grid.hidden = false;
+    const max = Math.min(pdf.numPages, 40);
+    for (let n = 1; n <= max; n += 1) {
+      const page = await pdf.getPage(n);
+      const viewport = page.getViewport({ scale: 0.28 });
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "page-tile";
+      btn.dataset.page = String(n);
+      btn.appendChild(canvas);
+      const label = document.createElement("span");
+      label.className = "page-n";
+      label.textContent = String(n);
+      btn.appendChild(label);
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("is-off");
+        const off = [...grid.querySelectorAll(".page-tile.is-off")].map((el) => el.dataset.page);
+        const on = [...grid.querySelectorAll(".page-tile")].filter((el) => !el.classList.contains("is-off"));
+        if (kind === "pages") {
+          document.getElementById("remove-pages").value = off.join(",");
+        } else {
+          document.getElementById("ranges").value = on.map((el) => el.dataset.page).join(",");
+        }
+      });
+      li.appendChild(btn);
+      grid.appendChild(li);
+    }
+  } catch {
+    grid.hidden = true;
+  }
 }
 
 function initStations() {
@@ -2215,6 +2522,8 @@ function initStations() {
 
 initTheme();
 initStations();
+initCatalog();
+initCmdk();
 initInfoDialog();
 syncLimitsCopy();
 syncKind();

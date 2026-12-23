@@ -46,6 +46,8 @@ TIMEOUTS = {
     "extractimg": 90,
     "text": 60,
     "protect": 60,
+    "office": 120,
+    "pptx": 90,
 }
 
 DOWNLOAD_TYPES = {
@@ -62,6 +64,8 @@ DOWNLOAD_TYPES = {
     "extractimg": "application/zip",
     "text": "application/zip",
     "protect": "application/pdf",
+    "office": "application/pdf",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 }
 
 
@@ -178,9 +182,20 @@ def client_pdf() -> FileResponse:
     return FileResponse(_web() / "client-pdf.js", media_type="text/javascript")
 
 
-@app.get("/vendor/pdf-lib.min.js")
-def pdf_lib() -> FileResponse:
-    return FileResponse(_web() / "vendor" / "pdf-lib.min.js", media_type="text/javascript")
+@app.get("/vendor/{name}")
+def vendor(name: str) -> FileResponse:
+    allowed = {
+        "pdf-lib.min.js": "text/javascript",
+        "pdf.min.js": "text/javascript",
+        "pdf.worker.min.js": "text/javascript",
+    }
+    media = allowed.get(name)
+    if not media:
+        raise HTTPException(404, {"error": "not found"})
+    path = _web() / "vendor" / name
+    if not path.is_file():
+        raise HTTPException(404, {"error": "not found"})
+    return FileResponse(path, media_type=media)
 
 
 @app.get("/api/languages")
@@ -215,7 +230,18 @@ def _check_capacity(r) -> None:
         )
 
 
-def _job_options(kind: str, lang: str, preset: str, force_ocr: str, dpi: str, fmt: str) -> dict:
+def _job_options(
+    kind: str,
+    lang: str,
+    preset: str,
+    force_ocr: str,
+    dpi: str,
+    fmt: str,
+    pdfa: str = "2",
+    deny_print: str = "0",
+    deny_modify: str = "1",
+    deny_extract: str = "1",
+) -> dict:
     options: dict = {}
     if kind == "ocr":
         options["lang"] = check_lang(lang)
@@ -234,6 +260,15 @@ def _job_options(kind: str, lang: str, preset: str, force_ocr: str, dpi: str, fm
         if fmt_value not in {"png", "jpeg", "jpg"}:
             raise HTTPException(400, {"error": "format must be png or jpeg"})
         options["format"] = "jpeg" if fmt_value == "jpg" else fmt_value
+    if kind == "pdfa":
+        level = (pdfa or "2").strip()
+        if level not in {"1", "2", "3"}:
+            raise HTTPException(400, {"error": "pdfa must be 1, 2, or 3"})
+        options["pdfa"] = level
+    if kind == "protect":
+        options["deny_print"] = deny_print in {"1", "true", "on", "yes"}
+        options["deny_modify"] = deny_modify in {"1", "true", "on", "yes"}
+        options["deny_extract"] = deny_extract in {"1", "true", "on", "yes"}
     return options
 
 
@@ -248,6 +283,10 @@ async def create_job(
     password: str = Form(""),
     dpi: str = Form("110"),
     fmt: str = Form("png"),
+    pdfa: str = Form("2"),
+    deny_print: str = Form("0"),
+    deny_modify: str = Form("1"),
+    deny_extract: str = Form("1"),
 ):
     kind = (kind or "").strip().lower()
     if kind not in KINDS:
@@ -266,7 +305,18 @@ async def create_job(
     rest = await file.read(settings.max_upload_bytes + 1)
     blob = head + rest
     sniffed = check_upload(kind, filename, len(blob), head)
-    options = _job_options(kind, lang, preset, force_ocr, dpi, fmt)
+    options = _job_options(
+        kind,
+        lang,
+        preset,
+        force_ocr,
+        dpi,
+        fmt,
+        pdfa,
+        deny_print,
+        deny_modify,
+        deny_extract,
+    )
     if kind == "protect" and not (password or "").strip():
         raise HTTPException(400, {"error": "protect needs a password"})
 

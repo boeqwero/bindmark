@@ -25,6 +25,8 @@ KINDS = (
     "extractimg",
     "text",
     "protect",
+    "office",
+    "pptx",
 )
 LIGHT_KINDS = (
     "compress",
@@ -37,6 +39,8 @@ LIGHT_KINDS = (
     "extractimg",
     "text",
     "protect",
+    "office",
+    "pptx",
 )
 ACTIVE = ("queued", "running")
 DONE = ("done", "error")

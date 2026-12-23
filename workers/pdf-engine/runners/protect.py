@@ -19,6 +19,9 @@ def run_protect(job_dir: Path, options: dict, timeout: int) -> Result:
     if len(password) > 128:
         raise EngineError("That password is too long.")
     out = job_dir / "protected.pdf"
+    printing = "none" if options.get("deny_print") else "full"
+    modify = "none" if options.get("deny_modify", True) else "all"
+    extract = "n" if options.get("deny_extract", True) else "y"
     try:
         run_cmd(
             [
@@ -27,9 +30,9 @@ def run_protect(job_dir: Path, options: dict, timeout: int) -> Result:
                 password,
                 password,
                 "256",
-                "--print=full",
-                "--modify=none",
-                "--extract=n",
+                f"--print={printing}",
+                f"--modify={modify}",
+                f"--extract={extract}",
                 "--",
                 str(src),
                 str(out),

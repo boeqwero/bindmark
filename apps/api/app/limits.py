@@ -21,6 +21,8 @@ SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
 
 OCR_TABLE_SUFFIXES = {".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 PDF_SUFFIXES = {".pdf"}
+OFFICE_SUFFIXES = {".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".odt", ".odp", ".ods"}
+OLE_MAGIC = b"\xd0\xcf\x11\xe0"
 
 KIND_SUFFIXES = {
     "ocr": OCR_TABLE_SUFFIXES,
@@ -36,6 +38,8 @@ KIND_SUFFIXES = {
     "extractimg": PDF_SUFFIXES,
     "text": PDF_SUFFIXES,
     "protect": PDF_SUFFIXES,
+    "office": OFFICE_SUFFIXES,
+    "pptx": PDF_SUFFIXES,
 }
 
 
@@ -70,6 +74,10 @@ def sniff_kind(head: bytes, suffix: str) -> str | None:
         return None
     if any(head.startswith(m) for m in IMAGE_MAGIC):
         return "image"
+    if head.startswith(OLE_MAGIC):
+        return "office"
+    if head.startswith(b"PK") and suffix in OFFICE_SUFFIXES:
+        return "office"
     return None
 
 
@@ -108,8 +116,11 @@ def check_upload(kind: str, filename: str, size: int, head: bytes) -> str:
         "extractimg",
         "text",
         "protect",
+        "pptx",
     ) and sniffed != "pdf":
         raise HTTPException(400, {"error": "this job needs a PDF"})
+    if kind == "office" and sniffed != "office":
+        raise HTTPException(400, {"error": "this job needs a Word, PowerPoint, or Excel file"})
     if sniffed is None:
         raise HTTPException(400, {"error": "file is not a PDF or a still image"})
     return sniffed

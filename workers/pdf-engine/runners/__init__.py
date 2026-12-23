@@ -5,7 +5,9 @@ from .flatten import run_flatten
 from .grayscale import run_grayscale
 from .images import run_images
 from .ocr import run_ocr
+from .office import run_office
 from .pdfa import run_pdfa
+from .pptx import run_pptx
 from .protect import run_protect
 from .repair import run_repair
 from .tables import run_tables
@@ -26,4 +28,6 @@ __all__ = [
     "run_extractimg",
     "run_text",
     "run_protect",
+    "run_office",
+    "run_pptx",
 ]
