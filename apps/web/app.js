@@ -19,10 +19,20 @@ const compressOptions = document.getElementById("compress-options");
 const forceOcrLabel = document.getElementById("force-ocr-label");
 const langSelect = document.getElementById("lang");
 const forceOcr = document.getElementById("force_ocr");
+const themeToggle = document.getElementById("theme-toggle");
+const themeToggleText = document.getElementById("theme-toggle-text");
+const themeColorLight = document.getElementById("theme-color-light");
+const themeColorDark = document.getElementById("theme-color-dark");
+const infoDialog = document.getElementById("info-dialog");
+const infoTitle = document.getElementById("info-title");
+const infoBody = document.getElementById("info-body");
+const infoClose = document.getElementById("info-close");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
 const DEFAULT_MAX_BYTES = 40 * 1024 * 1024;
 const DEFAULT_TTL_SECONDS = 900;
+const THEME_KEY = "pdfpaywallfree-theme";
 
 const JOBS = {
   ocr: {
@@ -112,6 +122,144 @@ const state = {
 };
 
 /* ---------- small helpers ---------- */
+
+function readStoredTheme() {
+  try {
+    const value = window.localStorage.getItem(THEME_KEY);
+    return value === "light" || value === "dark" ? value : "";
+  } catch {
+    return "";
+  }
+}
+
+function systemTheme() {
+  return darkQuery.matches ? "dark" : "light";
+}
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function applyTheme(theme, persist = false) {
+  const next = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  if (themeColorLight) themeColorLight.media = next === "light" ? "all" : "not all";
+  if (themeColorDark) themeColorDark.media = next === "dark" ? "all" : "not all";
+  const label = next === "dark" ? "Switch to light theme" : "Switch to dark theme";
+  if (themeToggle) {
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.title = label;
+  }
+  if (themeToggleText) {
+    themeToggleText.textContent = next === "dark" ? "Light" : "Dark";
+  }
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_KEY, next);
+    } catch {
+      /* storage unavailable: the choice still applies for this visit */
+    }
+  }
+}
+
+function initTheme() {
+  applyTheme(readStoredTheme() || systemTheme());
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+    });
+  }
+  const onSystemChange = (event) => {
+    if (!readStoredTheme()) applyTheme(event.matches ? "dark" : "light");
+  };
+  if (typeof darkQuery.addEventListener === "function") {
+    darkQuery.addEventListener("change", onSystemChange);
+  } else if (typeof darkQuery.addListener === "function") {
+    darkQuery.addListener(onSystemChange);
+  }
+  window.addEventListener("storage", (event) => {
+    if (event.key === THEME_KEY) {
+      applyTheme(readStoredTheme() || systemTheme());
+    }
+  });
+}
+
+let activeInfoSlug = "";
+
+function findInfoPanel(slug) {
+  if (!infoBody) return null;
+  return (
+    Array.from(infoBody.querySelectorAll("[data-info]")).find(
+      (panel) => panel.dataset.info === slug,
+    ) || null
+  );
+}
+
+function openInfo(slug) {
+  if (!infoDialog || !infoBody || !infoTitle) return false;
+  const panel = findInfoPanel(slug);
+  if (!panel) return false;
+  infoBody.querySelectorAll("[data-info]").forEach((item) => {
+    item.hidden = item !== panel;
+  });
+  activeInfoSlug = slug;
+  infoTitle.textContent = panel.dataset.title || "Site information";
+  if (!infoDialog.open) {
+    if (typeof infoDialog.showModal === "function") {
+      infoDialog.showModal();
+    } else {
+      infoDialog.setAttribute("open", "");
+    }
+    document.documentElement.classList.add("dialog-open");
+  }
+  return true;
+}
+
+function closeInfo() {
+  if (!infoDialog) return;
+  if (infoDialog.open) {
+    if (typeof infoDialog.close === "function") infoDialog.close();
+    else infoDialog.removeAttribute("open");
+  }
+  document.documentElement.classList.remove("dialog-open");
+}
+
+function handleInfoClosed() {
+  document.documentElement.classList.remove("dialog-open");
+  if (activeInfoSlug && window.location.hash === `#${activeInfoSlug}`) {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+  activeInfoSlug = "";
+}
+
+function initInfoDialog() {
+  if (!infoDialog) return;
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const link = target ? target.closest("[data-info-link]") : null;
+    if (!link) return;
+    const slug = link.dataset.infoLink || "";
+    if (!findInfoPanel(slug)) return;
+    event.preventDefault();
+    openInfo(slug);
+  });
+  if (infoClose) infoClose.addEventListener("click", closeInfo);
+  infoDialog.addEventListener("click", (event) => {
+    if (event.target === infoDialog) closeInfo();
+  });
+  infoDialog.addEventListener("close", handleInfoClosed);
+  const openFromHash = () => {
+    let slug = "";
+    try {
+      slug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    } catch {
+      slug = "";
+    }
+    if (slug && findInfoPanel(slug)) openInfo(slug);
+  };
+  window.addEventListener("hashchange", openFromHash);
+  if (window.location.hash) openFromHash();
+}
 
 function selectedKind() {
   const picked = form.querySelector('input[name="kind"]:checked');
@@ -1163,6 +1311,8 @@ async function loadLimits() {
   }
 }
 
+initTheme();
+initInfoDialog();
 syncLimitsCopy();
 syncKind();
 renderEmpty();

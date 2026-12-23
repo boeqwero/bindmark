@@ -3,21 +3,93 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <meta id="theme-color-light" name="theme-color" content="#f3ead8" media="(prefers-color-scheme: light)" />
+    <meta id="theme-color-dark" name="theme-color" content="#171310" media="(prefers-color-scheme: dark)" />
     <title>PDFPaywallFree: OCR, tables, compress, Word</title>
     <meta
       name="description"
       content="Searchable PDFs, table extraction to Excel and CSV, Ghostscript compression, and PDF to Word. Files are deleted after download or within 15 minutes."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nNycgZmlsbD0nIzFhMTYxMicvPjxwYXRoIGQ9J005IDZoOWw1IDV2MTRhMSAxIDAgMCAxLTEgMUg5YTEgMSAwIDAgMS0xLTFWN2ExIDEgMCAwIDEgMS0xWicgZmlsbD0nI2YzZWFkOCcvPjxwYXRoIGQ9J00xOCA2djVoNScgZmlsbD0nbm9uZScgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCcvPjxwYXRoIGQ9J00xMiAxNmg4TTEyIDE5LjVoOE0xMiAyM2g0LjUnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLXdpZHRoPScxLjcnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxjaXJjbGUgY3g9JzIzJyBjeT0nMjMnIHI9JzIuMicgZmlsbD0nIzllMmYxNicvPjwvc3ZnPg=="
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <a class="skip" href="#work">Skip to tools</a>
     <header class="mast">
-      <h1 class="mark">PDFPaywallFree</h1>
+      <div class="mast-bar">
+        <h1 class="mark">
+          <span class="mark-lockup">
+            <svg
+              class="mark-logo"
+              viewBox="0 0 32 32"
+              width="38"
+              height="38"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect class="logo-tile" width="32" height="32" rx="7" />
+              <path
+                class="logo-sheet"
+                d="M9 6h9l5 5v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"
+              />
+              <path
+                class="logo-stroke"
+                d="M18 6v5h5"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                class="logo-stroke"
+                d="M12 16h8M12 19.5h8M12 23h4.5"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+              <circle class="logo-dot" cx="23" cy="23" r="2.2" />
+            </svg>
+            <span class="mark-text">PDFPaywallFree</span>
+          </span>
+        </h1>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Switch to dark theme"
+          title="Switch to dark theme"
+        >
+          <svg
+            class="theme-icon theme-icon--moon"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M20.5 14.5A7.5 7.5 0 0 1 9.5 3.5a8 8 0 1 0 11 11Z" />
+          </svg>
+          <svg
+            class="theme-icon theme-icon--sun"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            />
+          </svg>
+          <span id="theme-toggle-text" class="theme-toggle-text">Dark</span>
+        </button>
+      </div>
       <p class="lede">
         Four PDF jobs other sites keep behind a subscription. No account, no
-        ads, no archive.
+        archive.
       </p>
     </header>
     <main id="work" class="work">
@@ -239,18 +311,318 @@
       </aside>
     </main>
     <footer class="colophon">
-      <p>
-        No account. No ads. Files live on this host only while the job runs,
-        then they are deleted. Do not upload secrets you cannot afford to
-        expose in transit.
-      </p>
-      <p>
-        <span data-cap>40 MB</span> upload. Eight jobs per hour per address. One
-        job at a time. Files are deleted on download or within
-        <span data-ttl>15 minutes</span>.
-      </p>
-      <p class="colophon-mark">PDFPaywallFree. Philimon Qwero. MIT license.</p>
+      <div class="colophon-grid">
+        <div class="colophon-brand">
+          <div class="colophon-lockup">
+            <svg
+              class="mark-logo"
+              viewBox="0 0 32 32"
+              width="28"
+              height="28"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect class="logo-tile" width="32" height="32" rx="7" />
+              <path
+                class="logo-sheet"
+                d="M9 6h9l5 5v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"
+              />
+              <path
+                class="logo-stroke"
+                d="M18 6v5h5"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                class="logo-stroke"
+                d="M12 16h8M12 19.5h8M12 23h4.5"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+              <circle class="logo-dot" cx="23" cy="23" r="2.2" />
+            </svg>
+            <span class="colophon-name">PDFPaywallFree</span>
+          </div>
+          <p>
+            No account. Files live on this host only while the job runs, then
+            they are deleted. Do not upload secrets you cannot afford to expose
+            in transit.
+          </p>
+          <p>
+            <span data-cap>40 MB</span> upload. Eight jobs per hour per address.
+            One job at a time. Files are deleted on download or within
+            <span data-ttl>15 minutes</span>.
+          </p>
+        </div>
+        <nav class="footer-nav" aria-labelledby="footer-data">
+          <h2 id="footer-data" class="footer-heading">Data and transparency</h2>
+          <ul class="footer-list" role="list">
+            <li>
+              <a href="#how-we-handle-your-data" data-info-link="how-we-handle-your-data">How we handle your data</a>
+            </li>
+            <li><a href="#privacy" data-info-link="privacy">Privacy policy</a></li>
+            <li><a href="#cookies" data-info-link="cookies">Cookie policy</a></li>
+            <li><a href="#credits" data-info-link="credits">Credits</a></li>
+            <li>
+              <a href="#editorial-policy" data-info-link="editorial-policy">Editorial policy</a>
+            </li>
+          </ul>
+        </nav>
+        <nav class="footer-nav" aria-labelledby="footer-legal">
+          <h2 id="footer-legal" class="footer-heading">Legal</h2>
+          <ul class="footer-list" role="list">
+            <li>
+              <a href="#about-packetreef" data-info-link="about-packetreef">About PacketReef</a>
+            </li>
+            <li><a href="#contact" data-info-link="contact">Contact</a></li>
+            <li><a href="#terms" data-info-link="terms">Terms of use</a></li>
+            <li><a href="#disclaimer" data-info-link="disclaimer">Disclaimer</a></li>
+            <li>
+              <a href="#accessibility" data-info-link="accessibility">Accessibility</a>
+            </li>
+            <li>
+              <a href="#acceptable-use" data-info-link="acceptable-use">Acceptable use</a>
+            </li>
+            <li>
+              <a href="#report-abuse" data-info-link="report-abuse">Report abuse</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <div class="colophon-base">
+        <p class="colophon-mark">PDFPaywallFree. Philimon Qwero. MIT license.</p>
+        <p class="colophon-note">Four PDF jobs, no account, no archive.</p>
+      </div>
     </footer>
+
+    <dialog id="info-dialog" class="info-dialog" aria-labelledby="info-title">
+      <div class="info-dialog-inner">
+        <div class="info-dialog-head">
+          <h2 id="info-title" class="info-dialog-title">Site information</h2>
+          <button type="button" id="info-close" class="info-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <div id="info-body" class="info-dialog-body">
+          <article
+            class="info-panel"
+            data-info="how-we-handle-your-data"
+            data-title="How we handle your data"
+            hidden
+          >
+            <p>
+              When you run a job, the file is sent to this site's job host and
+              used only to perform the job you asked for. It is deleted after
+              the download finishes or when the temporary retention window ends
+              (15 minutes by default, shown on the ticket and in the footer).
+            </p>
+            <p>
+              The job record holds the file name, job type, chosen options, file
+              sizes, timestamps, and the request address used for rate limiting.
+              It is kept only as long as the job.
+            </p>
+            <p>
+              No account is needed. There is no archive, no history, and no copy
+              kept after deletion. The public page is served through a Cloudflare
+              Worker, which forwards uploads, status checks, and downloads to the
+              job host.
+            </p>
+          </article>
+          <article class="info-panel" data-info="privacy" data-title="Privacy policy" hidden>
+            <p>
+              PDFPaywallFree processes the file you upload, its filename, the
+              options for the job, and your network address to run the job and
+              enforce rate limits. Files are deleted after download or within 15
+              minutes by default.
+            </p>
+            <p>
+              The service is hosted behind Cloudflare Workers and an origin job
+              host. Those providers may process request metadata such as IP
+              address and user agent to deliver and protect the service.
+            </p>
+            <p>
+              No account or profile is created. Do not upload material you are
+              not allowed to process or secrets you cannot risk exposing in
+              transit. This page describes this release and is not legal advice.
+            </p>
+          </article>
+          <article class="info-panel" data-info="cookies" data-title="Cookie policy" hidden>
+            <p>PDFPaywallFree does not set cookies.</p>
+            <p>
+              Your theme choice (light or dark) is stored in your browser's local
+              storage under <code>pdfpaywallfree-theme</code> so the page opens
+              in the same theme next time. It stays on your device and is not
+              sent to the server. Clear site data in your browser to remove it.
+            </p>
+            <p>
+              Cloudflare's edge may process security-related cookies or headers
+              as part of protecting the site. Those are controlled by Cloudflare,
+              not this workbench.
+            </p>
+          </article>
+          <article class="info-panel" data-info="credits" data-title="Credits" hidden>
+            <p>
+              PDFPaywallFree is written and published by Philimon Qwero, under
+              the MIT license.
+            </p>
+            <p>
+              Jobs run on open-source tools: OCRmyPDF and Tesseract for
+              searchable PDFs; Docling, pandas, and openpyxl for table extraction;
+              Ghostscript for compression; pdf2docx for Word output; pypdf and
+              Pillow for PDF and image handling; FastAPI and Redis Queue for the
+              API and queue.
+            </p>
+            <p>The public edge runs on Cloudflare Workers.</p>
+          </article>
+          <article
+            class="info-panel"
+            data-info="editorial-policy"
+            data-title="Editorial policy"
+            hidden
+          >
+            <p>
+              Pages on this site describe what the workbench actually does: the
+              four jobs, their file limits, and when files are deleted. Limits
+              shown on the page are read from the server at load when available.
+            </p>
+            <p>
+              When a job cannot produce a good result, the ticket says so instead
+              of hiding it, for example the warning when a scanned PDF is
+              converted to Word.
+            </p>
+            <p>
+              No testimonials, user counts, ratings, or press quotes are
+              invented.
+            </p>
+          </article>
+          <article
+            class="info-panel"
+            data-info="about-packetreef"
+            data-title="About PacketReef"
+            hidden
+          >
+            <p>
+              PacketReef is a companion networking toolbox by the same publisher,
+              Philimon Qwero, for everyday work such as subnet math, DNS lookups,
+              and small decoders.
+            </p>
+            <p>
+              PDFPaywallFree stays focused on one thing: four paid-only PDF jobs
+              with temporary storage. You can find PacketReef at
+              <a href="https://packetreef-edge.bytebridge.workers.dev/" rel="noopener noreferrer">packetreef-edge.bytebridge.workers.dev</a>.
+            </p>
+          </article>
+          <article class="info-panel" data-info="contact" data-title="Contact" hidden>
+            <p>
+              For bug reports, questions, or takedown requests, open an issue in
+              the GitHub repository:
+              <a
+                href="https://github.com/boeqwero/pdf-paywall-free/issues"
+                rel="noopener noreferrer"
+                >github.com/boeqwero/pdf-paywall-free</a
+              >.
+            </p>
+            <p>
+              Do not include sensitive files or personal data in a public issue.
+            </p>
+          </article>
+          <article class="info-panel" data-info="terms" data-title="Terms of use" hidden>
+            <p>
+              PDFPaywallFree is provided as-is, without warranties of
+              availability, accuracy, or fitness for a particular purpose.
+            </p>
+            <p>
+              You keep responsibility for the files you upload and must have the
+              right to process them. Do not use the service for unlawful content,
+              malware, or activity that disrupts other users.
+            </p>
+            <p>
+              Jobs are rate-limited and temporary; files are deleted on download
+              or after the retention window. By using the site you accept these
+              terms. This is not legal advice.
+            </p>
+          </article>
+          <article class="info-panel" data-info="disclaimer" data-title="Disclaimer" hidden>
+            <p>
+              OCR, table extraction, compression, and PDF-to-Word conversion can
+              lose formatting, misread text, or drop data. Check the output before
+              relying on it.
+            </p>
+            <p>
+              Nothing on this site is legal, financial, or professional advice.
+              The service may be unavailable during maintenance or upstream
+              outages.
+            </p>
+          </article>
+          <article
+            class="info-panel"
+            data-info="accessibility"
+            data-title="Accessibility"
+            hidden
+          >
+            <p>
+              The workbench uses semantic HTML, labeled controls, keyboard
+              navigation, visible focus rings, live status announcements, and a
+              layout that reflows on small screens.
+            </p>
+            <p>
+              Motion is limited and honors <code>prefers-reduced-motion</code>.
+              Light and dark themes are both supported.
+            </p>
+            <p>
+              If you hit a barrier, open an issue at
+              <a
+                href="https://github.com/boeqwero/pdf-paywall-free/issues"
+                rel="noopener noreferrer"
+                >github.com/boeqwero/pdf-paywall-free</a
+              >
+              and say what blocked you.
+            </p>
+          </article>
+          <article
+            class="info-panel"
+            data-info="acceptable-use"
+            data-title="Acceptable use"
+            hidden
+          >
+            <p>Upload only files you own or have permission to process.</p>
+            <p>
+              Do not upload malware, illegal material, or other people's private
+              data without permission.
+            </p>
+            <p>
+              Do not try to bypass rate limits, probe the host, overload the
+              queue, or automate uploads beyond normal personal use.
+            </p>
+            <p>
+              Files are temporary and may be deleted at any time after download
+              or at the end of the retention window.
+            </p>
+          </article>
+          <article class="info-panel" data-info="report-abuse" data-title="Report abuse" hidden>
+            <p>
+              To report abuse, illegal content, or a security problem, open an
+              issue at
+              <a
+                href="https://github.com/boeqwero/pdf-paywall-free/issues"
+                rel="noopener noreferrer"
+                >github.com/boeqwero/pdf-paywall-free</a
+              >
+              with enough detail to investigate.
+            </p>
+            <p>
+              Do not post uploaded files, personal data, or exploit details
+              publicly in a report; say that you need a private channel first.
+              Jobs are short-lived and files are deleted on download or within 15
+              minutes by default.
+            </p>
+          </article>
+        </div>
+      </div>
+    </dialog>
+
     <noscript>
       <p class="noscript">This workbench needs JavaScript to upload and poll a job.</p>
     </noscript>
