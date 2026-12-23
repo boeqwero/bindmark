@@ -4,19 +4,29 @@ const ticket = document.getElementById("ticket");
 const ticketRef = document.getElementById("ticket-ref");
 const announcer = document.getElementById("announcer");
 const runButton = document.getElementById("run");
+const runNote = document.getElementById("run-note");
 const fileInput = document.getElementById("file");
 const fileHint = document.getElementById("file-hint");
 const fileError = document.getElementById("file-error");
 const dropzone = document.getElementById("dropzone");
 const dropzonePick = document.getElementById("dropzone-pick");
+const dropzoneLead = document.getElementById("dropzone-lead");
 const fileCard = document.getElementById("file-card");
 const fileBadge = document.getElementById("file-badge");
 const fileName = document.getElementById("file-name");
 const fileMeta = document.getElementById("file-meta");
 const fileRemove = document.getElementById("file-remove");
+const fileHeading = document.getElementById("file-heading");
+const fileReplace = document.getElementById("file-replace");
 const ocrOptions = document.getElementById("ocr-options");
 const compressOptions = document.getElementById("compress-options");
+const splitOptions = document.getElementById("split-options");
+const pagesOptions = document.getElementById("pages-options");
+const stampOptions = document.getElementById("stamp-options");
+const rasterOptions = document.getElementById("raster-options");
+const unlockOptions = document.getElementById("unlock-options");
 const forceOcrLabel = document.getElementById("force-ocr-label");
+const accuracyNote = document.getElementById("accuracy-note");
 const langSelect = document.getElementById("lang");
 const forceOcr = document.getElementById("force_ocr");
 const themeToggle = document.getElementById("theme-toggle");
@@ -27,14 +37,82 @@ const infoDialog = document.getElementById("info-dialog");
 const infoTitle = document.getElementById("info-title");
 const infoBody = document.getElementById("info-body");
 const infoClose = document.getElementById("info-close");
+const historyList = document.getElementById("history-list");
+const historyEmpty = document.getElementById("history-empty");
+const historyClear = document.getElementById("history-clear");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
 const DEFAULT_MAX_BYTES = 40 * 1024 * 1024;
 const DEFAULT_TTL_SECONDS = 900;
-const THEME_KEY = "pdfpaywallfree-theme";
+const THEME_KEY = "bindmark-theme";
+const THEME_KEY_LEGACY = "pdfpaywallfree-theme";
+const HISTORY_KEY = "bindmark-history";
+const HISTORY_LIMIT = 8;
+const DESK_NOTE = "This stays in this tab. Nothing is uploaded. No account.";
 
 const JOBS = {
+  merge: {
+    name: "Merge PDFs",
+    run: "Merge these PDFs",
+    result: "One PDF in the order you attached",
+    accepts: "Two or more PDFs",
+    hint: "PDF only. Attach at least two.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    multiple: true,
+    heading: "Attach PDFs",
+    lead: "Drop PDFs here",
+  },
+  split: {
+    name: "Split or extract",
+    run: "Extract pages",
+    result: "A PDF with only the pages you keep",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+  },
+  pages: {
+    name: "Rotate, reorder, delete",
+    run: "Edit pages",
+    result: "A PDF with the pages rotated, reordered, or removed",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+  },
+  stamp: {
+    name: "Watermark, numbers, Bates",
+    run: "Stamp this PDF",
+    result: "A PDF with watermark, page numbers, or Bates marks",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Runs in this tab",
+    berth: "device",
+  },
+  img2pdf: {
+    name: "Images to PDF",
+    run: "Make a PDF",
+    result: "One PDF, one page per image",
+    accepts: "JPEG, PNG, or WebP",
+    hint: "JPEG, PNG, or WebP. Attach one or more.",
+    accept: ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp",
+    extensions: [".jpg", ".jpeg", ".png", ".webp"],
+    limitText: "Runs in this tab",
+    berth: "device",
+    multiple: true,
+    heading: "Attach images",
+    lead: "Drop images here",
+  },
   ocr: {
     name: "Searchable PDF",
     run: "Make searchable PDF",
@@ -45,6 +123,9 @@ const JOBS = {
       ".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff",
     extensions: [".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"],
     limitText: "Up to 5 minutes",
+    berth: "press",
+    disclaimer:
+      "Tesseract can misread names, numbers, and layout. Check the text layer before you rely on it.",
   },
   tables: {
     name: "Tables to Excel and CSV",
@@ -56,6 +137,9 @@ const JOBS = {
       ".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff",
     extensions: [".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"],
     limitText: "Up to 5 minutes",
+    berth: "press",
+    disclaimer:
+      "Docling can miss cells or invent structure on messy scans. Check the spreadsheet against the page.",
   },
   compress: {
     name: "Smart compression",
@@ -66,6 +150,7 @@ const JOBS = {
     accept: ".pdf,application/pdf",
     extensions: [".pdf"],
     limitText: "Up to 90 seconds",
+    berth: "press",
   },
   docx: {
     name: "PDF to Word",
@@ -76,6 +161,40 @@ const JOBS = {
     accept: ".pdf,application/pdf",
     extensions: [".pdf"],
     limitText: "Up to 2 minutes",
+    berth: "press",
+  },
+  images: {
+    name: "PDF to images",
+    run: "Export page images",
+    result: "A zip of PNG or JPEG pages, 150 dpi cap",
+    accepts: "PDF only",
+    hint: "PDF only. 200 page cap.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 90 seconds",
+    berth: "press",
+  },
+  unlock: {
+    name: "Open with password",
+    run: "Open this PDF",
+    result: "A PDF without owner restrictions, if the password is correct",
+    accepts: "PDF only",
+    hint: "PDF only. Bindmark will not guess the password.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 60 seconds",
+    berth: "press",
+  },
+  flatten: {
+    name: "Flatten annotations",
+    run: "Flatten this PDF",
+    result: "A PDF with comments and form fields baked into the page",
+    accepts: "PDF only",
+    hint: "PDF only.",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    limitText: "Up to 90 seconds",
+    berth: "press",
   },
 };
 
@@ -86,8 +205,6 @@ const BUSY_LABEL = {
   running: "Working…",
   downloading: "Downloading…",
 };
-
-const STAGES = ["Upload", "Queue", "Press", "Ready"];
 
 const LANG_NAMES = {
   eng: "English",
@@ -107,7 +224,7 @@ const PRESET_NAMES = {
 const state = {
   maxBytes: DEFAULT_MAX_BYTES,
   ttlSeconds: DEFAULT_TTL_SECONDS,
-  file: null,
+  files: [],
   fileError: "",
   job: null,
   phase: "empty",
@@ -119,13 +236,16 @@ const state = {
   startedAt: 0,
   pollFailures: 0,
   lastStatus: "",
+  pdfLibReady: false,
 };
 
 /* ---------- small helpers ---------- */
 
 function readStoredTheme() {
   try {
-    const value = window.localStorage.getItem(THEME_KEY);
+    const value =
+      window.localStorage.getItem(THEME_KEY) ||
+      window.localStorage.getItem(THEME_KEY_LEGACY);
     return value === "light" || value === "dark" ? value : "";
   } catch {
     return "";
@@ -156,6 +276,7 @@ function applyTheme(theme, persist = false) {
   if (persist) {
     try {
       window.localStorage.setItem(THEME_KEY, next);
+      window.localStorage.removeItem(THEME_KEY_LEGACY);
     } catch {
       /* storage unavailable: the choice still applies for this visit */
     }
@@ -178,7 +299,7 @@ function initTheme() {
     darkQuery.addListener(onSystemChange);
   }
   window.addEventListener("storage", (event) => {
-    if (event.key === THEME_KEY) {
+    if (event.key === THEME_KEY || event.key === THEME_KEY_LEGACY) {
       applyTheme(readStoredTheme() || systemTheme());
     }
   });
@@ -356,6 +477,7 @@ function badgeFor(name) {
   if (!ext) return "FILE";
   if (ext === "jpeg") return "JPG";
   if (ext === "tiff") return "TIF";
+  if (ext === "webp") return "WEBP";
   return ext.toUpperCase();
 }
 
@@ -365,21 +487,45 @@ function typeLabel(name) {
   if (ext === ".png") return "PNG image";
   if (ext === ".jpg" || ext === ".jpeg") return "JPEG image";
   if (ext === ".tif" || ext === ".tiff") return "TIFF image";
+  if (ext === ".webp") return "WebP image";
   return "File";
 }
 
-function validateFile(file, kind) {
-  if (!file) return "Choose a file first.";
-  if (file.size <= 0) return "That file is empty.";
-  if (file.size > state.maxBytes) {
-    return `This file is ${bytes(file.size)}. The cap is ${bytes(state.maxBytes)}.`;
+function filesTotal() {
+  return state.files.reduce((sum, file) => sum + (file.size || 0), 0);
+}
+
+function primaryFile() {
+  return state.files[0] || null;
+}
+
+function pdfNeeded(kind) {
+  return ["compress", "docx", "images", "unlock", "flatten", "merge", "split", "pages", "stamp"].includes(
+    kind,
+  );
+}
+
+function validateFiles(files, kind) {
+  const job = JOBS[kind];
+  if (!files.length) return "Choose a file first.";
+  if (job.multiple) {
+    if (kind === "merge" && files.length < 2) return "Merge needs at least two PDFs.";
+  } else if (files.length > 1) {
+    return "This job takes one file.";
   }
-  const allowed = JOBS[kind].extensions;
-  if (!allowed.includes(extensionOf(file.name))) {
-    if (kind === "compress" || kind === "docx") {
-      return "This job needs a PDF.";
+  const allowed = job.extensions;
+  let total = 0;
+  for (const file of files) {
+    if (file.size <= 0) return `${file.name} is empty.`;
+    total += file.size;
+    if (!allowed.includes(extensionOf(file.name))) {
+      if (pdfNeeded(kind)) return "This job needs a PDF.";
+      if (kind === "img2pdf") return "Use JPEG, PNG, or WebP for this job.";
+      return "Use a PDF, JPEG, PNG, or TIFF for this job.";
     }
-    return "Use a PDF, JPEG, PNG, or TIFF for this job.";
+  }
+  if (total > state.maxBytes) {
+    return `These files are ${bytes(total)}. The cap is ${bytes(state.maxBytes)}.`;
   }
   return "";
 }
@@ -392,6 +538,108 @@ function announce(message) {
   }, 40);
 }
 
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[data-bindmark-src="${src}"]`);
+    if (existing) {
+      if (existing.dataset.loaded === "1") {
+        resolve();
+        return;
+      }
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("Could not load the on-device PDF library.")), {
+        once: true,
+      });
+      return;
+    }
+    const el = document.createElement("script");
+    el.src = src;
+    el.async = false;
+    el.dataset.bindmarkSrc = src;
+    el.addEventListener("load", () => {
+      el.dataset.loaded = "1";
+      resolve();
+    });
+    el.addEventListener("error", () =>
+      reject(new Error("Could not load the on-device PDF library.")),
+    );
+    document.head.appendChild(el);
+  });
+}
+
+async function ensurePdfLib() {
+  if (window.BindmarkPdf && window.PDFLib) {
+    state.pdfLibReady = true;
+    return;
+  }
+  await loadScript("/vendor/pdf-lib.min.js");
+  await loadScript("/client-pdf.js");
+  if (!window.BindmarkPdf) {
+    throw new Error("The on-device PDF library did not load. Refresh and try again.");
+  }
+  state.pdfLibReady = true;
+}
+
+function prefetchPdfLib() {
+  if (state.pdfLibReady || JOBS[selectedKind()].berth !== "device") return;
+  ensurePdfLib().catch(() => {
+    /* run path reports the error */
+  });
+}
+
+function readHistory() {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeHistory(items) {
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_LIMIT)));
+  } catch {
+    /* storage full or blocked */
+  }
+}
+
+function rememberSession(kind) {
+  const job = JOBS[kind];
+  if (!job) return;
+  const items = readHistory().filter((item) => item && item.kind !== kind);
+  items.unshift({
+    kind,
+    name: job.name,
+    berth: job.berth,
+    at: Date.now(),
+  });
+  writeHistory(items);
+  renderHistory();
+}
+
+function renderHistory() {
+  if (!historyList) return;
+  const items = readHistory().filter((item) => item && JOBS[item.kind]);
+  historyList.replaceChildren();
+  if (historyEmpty) historyEmpty.hidden = items.length > 0;
+  if (historyClear) historyClear.hidden = items.length === 0;
+  items.forEach((item) => {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "history-item";
+    button.dataset.kind = item.kind;
+    const when = item.at ? new Date(item.at).toLocaleString() : "";
+    button.innerHTML = `<strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(
+      item.berth === "device" ? "This device" : "Press",
+    )}${when ? ` · ${escapeHtml(when)}` : ""}</span>`;
+    li.appendChild(button);
+    historyList.appendChild(li);
+  });
+}
+
 /* ---------- ticket painting ---------- */
 
 function paint(stateName, html) {
@@ -400,7 +648,7 @@ function paint(stateName, html) {
 }
 
 function setTicketRef(job) {
-  if (job && job.id) {
+  if (job && job.id && job.id !== "local") {
     ticketRef.hidden = false;
     ticketRef.textContent = `No. ${String(job.id).slice(0, 8)}`;
   } else {
@@ -409,44 +657,70 @@ function setTicketRef(job) {
   }
 }
 
-function stagesHtml(activeIndex, complete = false) {
-  const items = STAGES.map((label, index) => {
-    let cls = "stage";
-    let current = "";
-    if (complete || index < activeIndex) {
-      cls += " is-done";
-    } else if (index === activeIndex) {
-      cls += " is-active";
-      current = ' aria-current="step"';
-    }
-    return `<li class="${cls}"${current}><span class="stage-bar" aria-hidden="true"></span><span class="stage-label">${label}</span></li>`;
-  }).join("");
-  return `<ol class="stages" aria-label="Ticket progress">${items}</ol>`;
+function stagesFor(kind) {
+  return JOBS[kind] && JOBS[kind].berth === "device"
+    ? ["Attach", "Desk", "Ready"]
+    : ["Upload", "Queue", "Press", "Ready"];
+}
+
+function stagesHtml(activeIndex, complete = false, kind = selectedKind()) {
+  const labels = stagesFor(kind);
+  const items = labels
+    .map((label, index) => {
+      let cls = "stage";
+      let current = "";
+      if (complete || index < activeIndex) {
+        cls += " is-done";
+      } else if (index === activeIndex) {
+        cls += " is-active";
+        current = ' aria-current="step"';
+      }
+      return `<li class="${cls}"${current}><span class="stage-bar" aria-hidden="true"></span><span class="stage-label">${label}</span></li>`;
+    })
+    .join("");
+  return `<ol class="stages stages--${labels.length}" aria-label="Ticket progress">${items}</ol>`;
 }
 
 function statHtml(label, value, extra = "") {
   return `<div class="stat${extra ? ` ${extra}` : ""}"><span class="stat-label">${escapeHtml(label)}</span><span class="stat-value">${escapeHtml(value)}</span></div>`;
 }
 
+function filesLine() {
+  if (!state.files.length) return "";
+  if (state.files.length === 1) {
+    return `${state.files[0].name} · ${bytes(state.files[0].size)}`;
+  }
+  return `${state.files.length} files · ${bytes(filesTotal())}`;
+}
+
 function renderEmpty() {
   const job = JOBS[selectedKind()];
   let lead = "Nothing on the bench yet. Attach a file to open a ticket.";
-  if (state.file && state.fileError) {
-    lead = `${state.file.name} is attached, but this job cannot use it yet. Check the note under the file.`;
-  } else if (state.file) {
-    lead = `${state.file.name} is attached. Press “${job.run}” to open a ticket.`;
+  if (state.files.length && state.fileError) {
+    lead = `Files are attached, but this job cannot use them yet. Check the note under the file.`;
+  } else if (state.files.length) {
+    lead = `${filesLine()} attached. Press “${job.run}” to open a ticket.`;
   }
+  const foot =
+    job.berth === "device"
+      ? "This stays in this tab. Nothing is uploaded."
+      : `No account. The file is deleted on download or within ${escapeHtml(ttlText())}.`;
+  const disclaimer = job.disclaimer
+    ? `<p class="disclaimer">${escapeHtml(job.disclaimer)}</p>`
+    : "";
   paint(
     "empty",
     `<div class="brief">
       <p class="brief-lead">${escapeHtml(lead)}</p>
       <dl class="facts">
         <div><dt>Job</dt><dd>${escapeHtml(job.name)}</dd></div>
+        <div><dt>Where</dt><dd>${job.berth === "device" ? "This device" : "The press"}</dd></div>
         <div><dt>You get</dt><dd>${escapeHtml(job.result)}</dd></div>
         <div><dt>Accepts</dt><dd>${escapeHtml(job.accepts)}, up to ${escapeHtml(bytes(state.maxBytes))}</dd></div>
         <div><dt>Time limit</dt><dd>${escapeHtml(job.limitText)}</dd></div>
       </dl>
-      <p class="brief-foot">No account. The file is deleted on download or within ${escapeHtml(ttlText())}.</p>
+      ${disclaimer}
+      <p class="brief-foot">${foot}</p>
     </div>`,
   );
 }
@@ -454,10 +728,9 @@ function renderEmpty() {
 function renderUploading(pct) {
   const kind = selectedKind();
   const job = JOBS[kind];
-  const file = state.file;
   paint(
     "uploading",
-    `${stagesHtml(0)}
+    `${stagesHtml(0, false, kind)}
     <p class="ticket-status">
       <strong>Uploading</strong>
       <span class="ticket-sub" data-upload-pct>${pct}%</span>
@@ -467,7 +740,7 @@ function renderUploading(pct) {
     </div>
     <dl class="facts">
       <div><dt>Job</dt><dd>${escapeHtml(job.name)}</dd></div>
-      <div><dt>File</dt><dd>${escapeHtml(file ? file.name : "")} · ${escapeHtml(bytes(file ? file.size : 0))}</dd></div>
+      <div><dt>File</dt><dd>${escapeHtml(filesLine())}</dd></div>
     </dl>
     <div class="ticket-actions">
       <button type="button" class="ghost" id="cancel-btn">Cancel upload</button>
@@ -500,6 +773,22 @@ function runningLine(job) {
       return `Recompressing with Ghostscript at ${presetLabel(job.preset)}.`;
     case "docx":
       return "Rebuilding the layout as a Word document.";
+    case "images":
+      return "Rendering pages with Poppler. 150 dpi cap.";
+    case "unlock":
+      return "Opening the PDF with the password you supplied.";
+    case "flatten":
+      return "Baking annotations and form fields into the page.";
+    case "merge":
+      return "Stacking the PDFs in this tab.";
+    case "split":
+      return "Copying the pages you asked to keep.";
+    case "pages":
+      return "Rotating, reordering, or dropping pages in this tab.";
+    case "stamp":
+      return "Drawing the stamp on each page.";
+    case "img2pdf":
+      return "Placing each image on its own page.";
     default:
       return "Working on your file.";
   }
@@ -510,21 +799,19 @@ function renderActive(status, job) {
   const refocusCancel =
     document.activeElement && document.activeElement.id === "cancel-btn";
   const elapsed = formatElapsed(performance.now() - state.startedAt);
-  const fileLine = state.file
-    ? `${state.file.name} · ${bytes(job.bytes_in || state.file.size)}`
-    : bytes(job.bytes_in || 0);
+  const desk = JOBS[job.kind] && JOBS[job.kind].berth === "device";
+  const fileLine = filesLine() || bytes(job.bytes_in || 0);
+  const waiting = desk
+    ? "Working in this tab. Keep it open."
+    : "Waiting for a free press. The job starts by itself.";
   paint(
     status,
-    `${stagesHtml(running ? 2 : 1)}
+    `${stagesHtml(running ? (desk ? 1 : 2) : 1, false, job.kind)}
     <p class="ticket-status">
       <strong>${running ? "Working on it" : "Queued"}</strong>
       <span class="ticket-sub">Elapsed <span data-elapsed>${elapsed}</span></span>
     </p>
-    <p class="ticket-line">${escapeHtml(
-      running
-        ? runningLine(job)
-        : "Waiting for a free press. The job starts by itself.",
-    )}</p>
+    <p class="ticket-line">${escapeHtml(running ? runningLine(job) : waiting)}</p>
     <div class="progress progress--indeterminate" aria-hidden="true"><span class="progress-fill"></span></div>
     <dl class="facts">
       <div><dt>Job</dt><dd>${escapeHtml(jobName(job.kind))}</dd></div>
@@ -533,9 +820,9 @@ function renderActive(status, job) {
         JOBS[job.kind] ? JOBS[job.kind].limitText : "A few minutes",
       )}</dd></div>
     </dl>
-    <p class="ticket-keep">Keep this tab open. The ticket updates on its own.</p>
+    <p class="ticket-keep">${desk ? "Nothing is uploaded." : "Keep this tab open. The ticket updates on its own."}</p>
     <div class="ticket-actions">
-      <button type="button" class="ghost" id="cancel-btn">Cancel and delete file</button>
+      <button type="button" class="ghost" id="cancel-btn">${desk ? "Cancel" : "Cancel and delete file"}</button>
     </div>`,
   );
   if (refocusCancel) {
@@ -547,28 +834,34 @@ function renderActive(status, job) {
 function errorHint(message) {
   const text = String(message || "").toLowerCase();
   if (text.includes("too many jobs")) {
-    return "The limit is eight jobs per hour per address. Wait for the hour to roll over, then try again.";
+    return "The limit is eight press jobs per hour per address. Wait for the hour to roll over, then try again.";
   }
   if (text.includes("already running")) {
-    return "Only one job runs at a time per address. Wait for it to finish, then try again.";
+    return "Only one press job runs at a time per address. Wait for it to finish, then try again.";
+  }
+  if (text.includes("queue is full") || text.includes("short on disk")) {
+    return "The press is busy. Wait for a ticket to finish, then try again.";
   }
   if (text.includes("too large")) {
     return `The upload cap is ${bytes(state.maxBytes)}.`;
   }
   if (text.includes("needs a pdf")) {
-    return "Compression and PDF to Word accept PDF files only.";
+    return "This job accepts PDF files only.";
   }
   if (text.includes("unsupported file type")) {
-    return "OCR and tables take PDF, JPEG, PNG, or TIFF. Compression and Word take PDF only.";
+    return "Check the file types listed under Attach.";
   }
   if (text.includes("not a pdf or a still image")) {
     return "The file looks damaged or is not really a PDF or image.";
+  }
+  if (text.includes("encrypted") || text.includes("password")) {
+    return "Use Open with password if you already have the password. Bindmark will not guess it.";
   }
   return "";
 }
 
 function renderError(message) {
-  const retryOk = !!state.file && !state.fileError;
+  const retryOk = state.files.length > 0 && !state.fileError;
   const hint = errorHint(message);
   paint(
     "error",
@@ -593,6 +886,7 @@ function renderReady(job, notice = "") {
     document.activeElement && document.activeElement.id === "cancel-btn";
   const inBytes = Number(job.bytes_in) || 0;
   const outBytes = Number(job.bytes_out) || 0;
+  const desk = JOBS[job.kind] && JOBS[job.kind].berth === "device";
   const stats = [];
   if (inBytes) stats.push(statHtml("In", bytes(inBytes)));
   if (outBytes) stats.push(statHtml("Out", bytes(outBytes)));
@@ -605,13 +899,16 @@ function renderReady(job, notice = "") {
     }
   }
   const fileLabel = job.download_name || "your file";
+  const fine = desk
+    ? "The file never left this tab."
+    : `If you close this tab, the file is deleted automatically within ${escapeHtml(ttlText())}.`;
   paint(
     "ready",
-    `${stagesHtml(3, true)}
+    `${stagesHtml(desk ? 2 : 3, true, job.kind)}
     <div class="stamp-row">
       <div>
         <p class="ticket-status"><strong>Ready to download</strong></p>
-        <p class="ticket-line">The file is deleted the moment the download finishes.</p>
+        <p class="ticket-line">${desk ? "Save it from this tab." : "The file is deleted the moment the download finishes."}</p>
       </div>
       <p class="stamp" aria-hidden="true">Ready</p>
     </div>
@@ -621,11 +918,11 @@ function renderReady(job, notice = "") {
     <p class="out-file" title="${escapeHtml(fileLabel)}">${escapeHtml(fileLabel)}</p>
     <div class="ticket-actions">
       <button type="button" class="download" id="download-btn">
-        <span class="download-arrow" aria-hidden="true">↓</span> Download and delete file
+        <span class="download-arrow" aria-hidden="true">↓</span> ${desk ? "Download" : "Download and delete file"}
       </button>
-      <button type="button" class="ghost" id="discard-btn">Discard</button>
+      <button type="button" class="ghost" id="discard-btn">${desk ? "Discard" : "Discard"}</button>
     </div>
-    <p class="ticket-fine">If you close this tab, the file is deleted automatically within ${escapeHtml(ttlText())}.</p>`,
+    <p class="ticket-fine">${fine}</p>`,
   );
   if (refocusDownload) {
     const next = ticket.querySelector("#download-btn");
@@ -636,7 +933,7 @@ function renderReady(job, notice = "") {
 function renderDownloading(job) {
   paint(
     "downloading",
-    `${stagesHtml(3, true)}
+    `${stagesHtml(3, true, job.kind)}
     <p class="ticket-status"><strong>Preparing download</strong></p>
     <p class="ticket-line">Fetching ${escapeHtml(job.download_name || "your file")} from the server.</p>
     <div class="progress progress--indeterminate" aria-hidden="true"><span class="progress-fill"></span></div>
@@ -645,20 +942,25 @@ function renderDownloading(job) {
 }
 
 function renderCollected(job) {
+  const desk = JOBS[job.kind] && JOBS[job.kind].berth === "device";
   paint(
     "collected",
-    `${stagesHtml(3, true)}
+    `${stagesHtml(desk ? 2 : 3, true, job.kind)}
     <div class="stamp-row">
       <div>
         <p class="ticket-status"><strong>Download complete</strong></p>
-        <p class="ticket-line">${escapeHtml(job.download_name || "Your file")} was sent to your device and deleted from the server. This ticket is closed.</p>
+        <p class="ticket-line">${escapeHtml(job.download_name || "Your file")} ${
+          desk
+            ? "was saved from this tab. This ticket is closed."
+            : "was sent to your device and deleted from the server. This ticket is closed."
+        }</p>
       </div>
       <p class="stamp stamp--ready" aria-hidden="true">Collected</p>
     </div>
     <div class="ticket-actions">
       <button type="button" class="run run--compact" id="again-btn">Run another job</button>
     </div>
-    <p class="ticket-fine">No copy is kept here. Uploading again opens a new ticket.</p>`,
+    <p class="ticket-fine">${desk ? "Nothing was uploaded." : "No copy is kept here. Uploading again opens a new ticket."}</p>`,
   );
 }
 
@@ -687,8 +989,10 @@ function syncLimitsCopy() {
 function updateRunState() {
   const busy = BUSY_PHASES.has(state.phase);
   const kind = selectedKind();
-  runButton.disabled = busy || !state.file || !!state.fileError;
-  runButton.textContent = busy ? BUSY_LABEL[state.phase] : JOBS[kind].run;
+  const job = JOBS[kind];
+  runButton.disabled = busy || !state.files.length || !!state.fileError;
+  runButton.textContent = busy ? BUSY_LABEL[state.phase] : job.run;
+  runButton.classList.toggle("run--desk", job.berth === "device");
   fileInput.disabled = busy;
   fileRemove.disabled = busy;
   dropzone.classList.toggle("is-busy", busy);
@@ -696,7 +1000,7 @@ function updateRunState() {
 }
 
 function syncFileUI() {
-  const hasFile = !!state.file;
+  const hasFile = state.files.length > 0;
   dropzone.dataset.state = hasFile
     ? state.fileError
       ? "invalid"
@@ -705,16 +1009,21 @@ function syncFileUI() {
   dropzonePick.hidden = hasFile;
   fileCard.hidden = !hasFile;
   if (hasFile) {
-    fileName.textContent = state.file.name;
-    fileName.title = state.file.name;
-    fileBadge.textContent = badgeFor(state.file.name);
-    fileMeta.textContent = `${bytes(state.file.size)} · ${typeLabel(state.file.name)}`;
+    const first = state.files[0];
+    fileName.textContent =
+      state.files.length === 1 ? first.name : `${first.name} + ${state.files.length - 1} more`;
+    fileName.title = state.files.map((file) => file.name).join(", ");
+    fileBadge.textContent = state.files.length > 1 ? String(state.files.length) : badgeFor(first.name);
+    fileMeta.textContent =
+      state.files.length === 1
+        ? `${bytes(first.size)} · ${typeLabel(first.name)}`
+        : `${bytes(filesTotal())} · ${state.files.length} files`;
   }
   fileError.hidden = !state.fileError;
   fileError.textContent = state.fileError || "";
   if (state.phase === "error") {
     const retry = ticket.querySelector("#retry-btn");
-    if (retry) retry.disabled = !state.file || !!state.fileError;
+    if (retry) retry.disabled = !state.files.length || !!state.fileError;
   }
   updateRunState();
 }
@@ -723,14 +1032,43 @@ function syncKind() {
   const kind = selectedKind();
   const job = JOBS[kind];
   fileInput.accept = job.accept;
+  fileInput.multiple = !!job.multiple;
   fileHint.textContent = `${job.hint} ${bytes(state.maxBytes)} cap.`;
+  if (fileHeading) fileHeading.textContent = job.heading || (job.multiple ? "Attach files" : "Attach a file");
+  if (dropzoneLead) dropzoneLead.textContent = job.lead || (job.multiple ? "Drop files here" : "Drop a file here");
+  if (fileReplace) fileReplace.textContent = job.multiple ? "Add or replace" : "Replace";
   ocrOptions.hidden = kind !== "ocr" && kind !== "tables";
   forceOcrLabel.hidden = kind !== "ocr";
   compressOptions.hidden = kind !== "compress";
-  if (state.file) state.fileError = validateFile(state.file, kind);
+  splitOptions.hidden = kind !== "split";
+  pagesOptions.hidden = kind !== "pages";
+  stampOptions.hidden = kind !== "stamp";
+  rasterOptions.hidden = kind !== "images";
+  unlockOptions.hidden = kind !== "unlock";
+  if (accuracyNote) {
+    accuracyNote.textContent = job.disclaimer || "";
+    accuracyNote.hidden = !job.disclaimer;
+  }
+  if (runNote) {
+    runNote.textContent = "";
+    if (job.berth === "device") {
+      runNote.textContent = DESK_NOTE;
+    } else {
+      runNote.append(
+        "The file is deleted after download, or automatically within ",
+      );
+      const ttl = document.createElement("span");
+      ttl.dataset.ttl = "";
+      ttl.textContent = ttlText();
+      runNote.append(ttl, ". No account. No copy kept.");
+    }
+  }
+  if (ticketPanel) ticketPanel.dataset.berth = job.berth;
+  if (state.files.length) state.fileError = validateFiles(state.files, kind);
   syncFileUI();
   if (state.phase === "empty") renderEmpty();
   updateRunState();
+  prefetchPdfLib();
 }
 
 function settleClosedTicket() {
@@ -742,11 +1080,10 @@ function settleClosedTicket() {
   }
 }
 
-function setFile(file) {
-  state.file = file || null;
-  state.fileError = state.file
-    ? validateFile(state.file, selectedKind())
-    : "";
+function setFiles(list) {
+  const files = Array.from(list || []).filter(Boolean);
+  state.files = files;
+  state.fileError = files.length ? validateFiles(files, selectedKind()) : "";
   settleClosedTicket();
   syncFileUI();
   if (state.phase === "empty") renderEmpty();
@@ -795,25 +1132,104 @@ function revealTicket() {
   });
 }
 
+function deviceOptions(kind) {
+  if (kind === "split") {
+    return { ranges: document.getElementById("ranges").value };
+  }
+  if (kind === "pages") {
+    return {
+      rotate: document.getElementById("rotate").value,
+      rotatePages: document.getElementById("rotate-pages").value,
+      remove: document.getElementById("remove-pages").value,
+      order: document.getElementById("page-order").value,
+    };
+  }
+  if (kind === "stamp") {
+    return {
+      watermark: document.getElementById("watermark").value,
+      pageNumbers: document.getElementById("page-numbers").checked,
+      bates: document.getElementById("bates").value,
+      batesStart: document.getElementById("bates-start").value,
+    };
+  }
+  return {};
+}
+
+async function startDeviceJob(kind) {
+  const token = ++state.token;
+  stopTimers();
+  if (state.xhr) {
+    try {
+      state.xhr.abort();
+    } catch {
+      /* ignore */
+    }
+    state.xhr = null;
+  }
+  state.job = { kind, bytes_in: filesTotal() };
+  state.lastStatus = "running";
+  state.startedAt = performance.now();
+  state.pollFailures = 0;
+  state.phase = "running";
+  state.fileError = "";
+  setTicketRef(null);
+  renderActive("running", state.job);
+  syncFileUI();
+  startTick();
+  revealTicket();
+  announce("Working in this tab.");
+  try {
+    await ensurePdfLib();
+    const mapped = kind === "img2pdf" ? "images" : kind;
+    const result = await window.BindmarkPdf.run(mapped, state.files, deviceOptions(kind));
+    if (token !== state.token) return;
+    state.job = {
+      id: "local",
+      kind,
+      status: "done",
+      download_name: result.name,
+      bytes_in: filesTotal(),
+      bytes_out: result.blob.size,
+      warning: result.warning,
+      blob: result.blob,
+    };
+    state.lastStatus = "done";
+    state.phase = "ready";
+    stopTimers();
+    renderReady(state.job);
+    updateRunState();
+    rememberSession(kind);
+    announce("Ready to download. Nothing was uploaded.");
+  } catch (error) {
+    if (token !== state.token) return;
+    failJob(error && error.message ? error.message : "The on-device job failed.");
+  }
+}
+
 function startJob() {
   if (BUSY_PHASES.has(state.phase)) return;
   const kind = selectedKind();
-  if (!state.file) {
+  if (!state.files.length) {
     state.fileError = "Choose a file first.";
     syncFileUI();
     announce("Choose a file first.");
     return;
   }
-  state.fileError = validateFile(state.file, kind);
+  state.fileError = validateFiles(state.files, kind);
   if (state.fileError) {
     syncFileUI();
     announce(state.fileError);
     return;
   }
 
+  if (JOBS[kind].berth === "device") {
+    startDeviceJob(kind);
+    return;
+  }
+
   const data = new FormData();
   data.set("kind", kind);
-  data.set("file", state.file, state.file.name);
+  data.set("file", state.files[0], state.files[0].name);
   if (kind === "ocr" || kind === "tables") {
     data.set("lang", langSelect.value);
   }
@@ -823,6 +1239,14 @@ function startJob() {
   }
   if (kind === "ocr" && forceOcr.checked) {
     data.set("force_ocr", "1");
+  }
+  if (kind === "images") {
+    const dpi = form.querySelector('input[name="dpi"]:checked');
+    data.set("dpi", dpi ? dpi.value : "110");
+    data.set("fmt", document.getElementById("img-fmt").value || "png");
+  }
+  if (kind === "unlock") {
+    data.set("password", document.getElementById("pdf-password").value || "");
   }
 
   const token = ++state.token;
@@ -873,6 +1297,7 @@ function startJob() {
       setTicketRef(payload);
       renderActive("queued", payload);
       updateRunState();
+      rememberSession(kind);
       announce("Job queued.");
       schedulePoll(token, 1100);
     } else {
@@ -971,7 +1396,7 @@ function failJob(message) {
   state.xhr = null;
   state.phase = "error";
   state.lastStatus = "error";
-  if (state.job && state.job.id) {
+  if (state.job && state.job.id && state.job.id !== "local") {
     setTicketRef(state.job);
   } else {
     setTicketRef(null);
@@ -995,7 +1420,7 @@ function finishCancelled(message) {
 
 async function cancelJob() {
   const phase = state.phase;
-  if (phase === "uploading") {
+  if (phase === "uploading" || (phase === "running" && state.job && state.job.id === "local")) {
     state.token += 1;
     stopTimers();
     if (state.xhr) {
@@ -1006,7 +1431,11 @@ async function cancelJob() {
       }
       state.xhr = null;
     }
-    finishCancelled("The upload was stopped. Nothing was kept.");
+    finishCancelled(
+      phase === "uploading"
+        ? "The upload was stopped. Nothing was kept."
+        : "The on-device job was cancelled. Nothing was uploaded.",
+    );
     return;
   }
   if (phase !== "queued" && phase !== "running") return;
@@ -1019,7 +1448,7 @@ async function cancelJob() {
     cancelBtn.textContent = "Cancelling…";
   }
   let cleared = false;
-  if (jobId) {
+  if (jobId && jobId !== "local") {
     try {
       const response = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`, {
         method: "DELETE",
@@ -1053,6 +1482,18 @@ function triggerSave(blob, name) {
 async function downloadFile() {
   if (state.phase !== "ready" || !state.job) return;
   const job = state.job;
+  if (job.blob) {
+    triggerSave(job.blob, job.download_name || "download.pdf");
+    state.phase = "collected";
+    state.lastStatus = "collected";
+    state.job = null;
+    stopTimers();
+    setTicketRef(null);
+    renderCollected(job);
+    updateRunState();
+    announce("Download complete. Nothing was uploaded.");
+    return;
+  }
   const token = state.token;
   state.phase = "downloading";
   renderDownloading(job);
@@ -1121,17 +1562,23 @@ async function downloadFile() {
 
 async function discardJob() {
   if (state.phase !== "ready" || !state.job) return;
-  const jobId = state.job.id;
+  const job = state.job;
   const token = ++state.token;
   stopTimers();
-  try {
-    await fetch(`/api/jobs/${encodeURIComponent(jobId)}`, { method: "DELETE" });
-  } catch {
-    /* the TTL sweep still clears it */
+  if (job.id && job.id !== "local") {
+    try {
+      await fetch(`/api/jobs/${encodeURIComponent(job.id)}`, { method: "DELETE" });
+    } catch {
+      /* the TTL sweep still clears it */
+    }
   }
   if (token !== state.token) return;
   resetForm();
-  announce("File discarded and deleted from the server.");
+  announce(
+    job.blob
+      ? "File discarded. Nothing was uploaded."
+      : "File discarded and deleted from the server.",
+  );
 }
 
 function resetForm() {
@@ -1148,9 +1595,11 @@ function resetForm() {
   state.phase = "empty";
   state.job = null;
   state.lastStatus = "";
-  state.file = null;
+  state.files = [];
   state.fileError = "";
   fileInput.value = "";
+  const password = document.getElementById("pdf-password");
+  if (password) password.value = "";
   setTicketRef(null);
   syncKind();
   if (window.matchMedia("(max-width: 55.99rem)").matches) {
@@ -1178,8 +1627,16 @@ function clearTicket() {
 
 function retryJob() {
   if (BUSY_PHASES.has(state.phase)) return;
-  if (!state.file || state.fileError) return;
+  if (!state.files.length || state.fileError) return;
   startJob();
+}
+
+function pickKind(kind) {
+  const radio = form.querySelector(`input[name="kind"][value="${kind}"]`);
+  if (!radio) return;
+  radio.checked = true;
+  syncKind();
+  radio.focus({ preventScroll: true });
 }
 
 /* ---------- events ---------- */
@@ -1202,21 +1659,42 @@ form.addEventListener("keydown", (event) => {
 
 fileInput.addEventListener("change", () => {
   if (BUSY_PHASES.has(state.phase)) return;
-  const picked = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
-  if (!picked) return;
-  setFile(picked);
+  const picked = fileInput.files ? Array.from(fileInput.files) : [];
+  if (!picked.length) return;
+  const job = JOBS[selectedKind()];
+  if (job.multiple && state.files.length) {
+    setFiles(state.files.concat(picked));
+  } else {
+    setFiles(picked);
+  }
 });
 
 fileRemove.addEventListener("click", () => {
   if (BUSY_PHASES.has(state.phase)) return;
   fileInput.value = "";
-  state.file = null;
+  state.files = [];
   state.fileError = "";
   settleClosedTicket();
   syncFileUI();
   if (state.phase === "empty") renderEmpty();
   fileInput.focus();
 });
+
+if (historyList) {
+  historyList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-kind]");
+    if (!button || BUSY_PHASES.has(state.phase)) return;
+    pickKind(button.dataset.kind);
+  });
+}
+
+if (historyClear) {
+  historyClear.addEventListener("click", () => {
+    writeHistory([]);
+    renderHistory();
+    announce("Recent list cleared.");
+  });
+}
 
 ticket.addEventListener("click", (event) => {
   const button = event.target.closest("button");
@@ -1279,8 +1757,14 @@ dropzone.addEventListener("drop", (event) => {
   dragDepth = 0;
   dropzone.classList.remove("is-dragging");
   if (BUSY_PHASES.has(state.phase)) return;
-  const dropped = event.dataTransfer.files && event.dataTransfer.files[0];
-  if (dropped) setFile(dropped);
+  const dropped = event.dataTransfer.files ? Array.from(event.dataTransfer.files) : [];
+  if (!dropped.length) return;
+  const job = JOBS[selectedKind()];
+  if (job.multiple && state.files.length) {
+    setFiles(state.files.concat(dropped));
+  } else {
+    setFiles(job.multiple ? dropped : dropped.slice(0, 1));
+  }
 });
 
 ["dragover", "drop"].forEach((type) => {
@@ -1304,7 +1788,7 @@ async function loadLimits() {
       state.ttlSeconds = info.job_ttl_seconds;
     }
     syncLimitsCopy();
-    if (state.file) state.fileError = validateFile(state.file, selectedKind());
+    if (state.files.length) state.fileError = validateFiles(state.files, selectedKind());
     syncKind();
   } catch {
     /* defaults stand */
@@ -1316,4 +1800,5 @@ initInfoDialog();
 syncLimitsCopy();
 syncKind();
 renderEmpty();
+renderHistory();
 loadLimits();

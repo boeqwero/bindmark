@@ -49,12 +49,27 @@ def test_health(client):
     assert body["ok"] is True
     assert body["redis"] is True
     assert "max_upload_bytes" in body
+    assert "queue_depth" in body
+    assert "max_queue_depth" in body
+    assert "max_pages" in body
+    assert "images" in body["kinds"]
+    assert "unlock" in body["kinds"]
+    assert "flatten" in body["kinds"]
 
 
 def test_index_serves_workbench(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "PDFPaywallFree" in response.text
+    assert "Bindmark" in response.text
+    assert "PDFPaywallFree" not in response.text
+    assert 'value="ocr"' in response.text
+    assert 'value="merge"' in response.text
+
+
+def test_vendor_pdf_lib_is_served(client):
+    response = client.get("/vendor/pdf-lib.min.js")
+    assert response.status_code == 200
+    assert "PDFLib" in response.text or "pdf-lib" in response.text.lower() or response.text.startswith("!")
 
 
 def test_accepts_small_pdf(client):
@@ -74,10 +89,43 @@ def test_accepts_small_pdf(client):
 def test_rejects_unknown_kind(client):
     response = client.post(
         "/api/jobs",
-        data={"kind": "merge"},
+        data={"kind": "foo"},
         files={"file": ("a.pdf", MIN_PDF, "application/pdf")},
     )
     assert response.status_code == 400
+
+
+def test_rejects_corrupt_pdf(client):
+    response = client.post(
+        "/api/jobs",
+        data={"kind": "compress"},
+        files={"file": ("a.pdf", b"this is not a pdf", "application/pdf")},
+    )
+    assert response.status_code == 400
+
+
+def test_queue_full_returns_503(client, monkeypatch):
+    from app import main as main_mod
+    from app import settings as settings_mod
+
+    settings_mod.settings.max_queue_depth = 1
+    monkeypatch.setattr(main_mod, "_queue_stats", lambda _r: (1, 1))
+    response = client.post(
+        "/api/jobs",
+        data={"kind": "compress", "preset": "balanced"},
+        files={"file": ("a.pdf", MIN_PDF, "application/pdf")},
+    )
+    assert response.status_code == 503
+
+
+def test_accepts_flatten_kind(client):
+    response = client.post(
+        "/api/jobs",
+        data={"kind": "flatten"},
+        files={"file": ("a.pdf", MIN_PDF, "application/pdf")},
+    )
+    assert response.status_code == 202
+    assert response.json()["kind"] == "flatten"
 
 
 def test_rejects_oversize(client, monkeypatch):
@@ -117,6 +165,33 @@ def test_purge_deletes_files_and_record(client, tmp_path):
     (folder / "input.pdf").write_bytes(MIN_PDF)
     put_job(r, {"id": job_id, "status": "done", "kind": "compress"})
     purge_job(r, job_id)
+    assert not folder.exists()
+    assert r.get(f"job:{job_id}") is None
+
+
+def test_expired_artifact_cleanup(tmp_path, monkeypatch):
+    from app import settings as settings_mod
+
+    settings_mod.settings.job_dir = str(tmp_path / "jobs")
+    settings_mod.settings.job_ttl_seconds = 1
+    r = redis_client()
+    r.flushall()
+    job_id = "expired-artifact"
+    folder = Path(settings_mod.settings.job_dir) / job_id
+    folder.mkdir(parents=True)
+    (folder / "out.pdf").write_bytes(MIN_PDF)
+    put_job(
+        r,
+        {
+            "id": job_id,
+            "status": "done",
+            "kind": "compress",
+            "created_at": 1,
+            "updated_at": 1,
+        },
+    )
+    removed = sweep(r)
+    assert removed >= 1
     assert not folder.exists()
     assert r.get(f"job:{job_id}") is None
 

@@ -11,7 +11,8 @@ JOB_PREFIX = "job:"
 RATE_PREFIX = "rate:"
 RUN_PREFIX = "run:"
 
-KINDS = ("ocr", "tables", "compress", "docx")
+KINDS = ("ocr", "tables", "compress", "docx", "images", "unlock", "flatten")
+LIGHT_KINDS = ("compress", "images", "unlock", "flatten")
 ACTIVE = ("queued", "running")
 DONE = ("done", "error")
 

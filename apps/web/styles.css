@@ -1,7 +1,8 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (print docket) · contrast: pass · v2.2.0
- * Critique: a working print-shop docket, not a SaaS landing. One workbench, four presses, one live ticket.
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (print docket) · contrast: pass · v2.3.0
+ * Critique: a working print-shop docket, not a SaaS landing. One workbench: desk jobs in tide, press jobs in rust, one live ticket.
  * Dial: ENERGY 1 / RHYTHM 2 / MOTION 2
  * waive 7b: accent-ink is paper-warm off-white so the run button reads as ink on a stamp, not a sterile #fff chip
+ * tide: on-device jobs stay on the desk (teal), rust stays the hosted press
  */
 :root {
   color-scheme: light;
@@ -17,6 +18,9 @@
   --accent: #9e2f16;
   --accent-deep: #7d2310;
   --accent-ink: #fbf1ea;
+  --tide: #1f5c57;
+  --tide-deep: #164743;
+  --tide-ink: #f4f7f4;
   --focus: #9e2f16;
   --error: #8b1e10;
   --error-bg: #f4dfd6;
@@ -74,6 +78,9 @@
   --accent: #e2683f;
   --accent-deep: #f07c54;
   --accent-ink: #1b0e08;
+  --tide: #6fb8b0;
+  --tide-deep: #8fd0c9;
+  --tide-ink: #0e1c1b;
   --focus: #f39a72;
   --error: #ff9b86;
   --error-bg: #3a1b15;
@@ -193,6 +200,12 @@ input[type="file"],
 input[type="radio"],
 input[type="checkbox"] {
   cursor: pointer;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"] {
+  cursor: text;
 }
 
 :disabled,
@@ -435,6 +448,22 @@ html[data-theme="dark"] .theme-icon--moon {
 
 /* ---------- job picker ---------- */
 
+.switcher {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.job-group-label {
+  display: block;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  font-family: var(--type-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
 .jobs {
   border: 0;
   margin: 0;
@@ -442,6 +471,16 @@ html[data-theme="dark"] .theme-icon--moon {
   display: grid;
   gap: var(--space-2);
   min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .jobs--desk {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .jobs--desk .job-group-label {
+    grid-column: 1 / -1;
+  }
 }
 
 .job {
@@ -466,6 +505,10 @@ html[data-theme="dark"] .theme-icon--moon {
   background: var(--paper-raised);
   border-color: var(--rule);
   box-shadow: inset 3px 0 0 var(--ink), 0 1px 2px var(--shadow-soft);
+}
+
+.job[data-berth="device"]:has(input:checked) {
+  box-shadow: inset 3px 0 0 var(--tide), 0 1px 2px var(--shadow-soft);
 }
 
 .job:has(input:focus-visible) {
@@ -791,7 +834,10 @@ html[data-theme="dark"] .theme-icon--moon {
   color: var(--ink);
 }
 
-select {
+select,
+input[type="text"],
+input[type="password"],
+input[type="number"] {
   width: 100%;
   max-width: 24rem;
   min-height: 44px;
@@ -805,7 +851,10 @@ select {
   transition: border-color var(--dur-micro) ease;
 }
 
-select:hover {
+select:hover,
+input[type="text"]:hover,
+input[type="password"]:hover,
+input[type="number"]:hover {
   border-color: var(--ink);
 }
 
@@ -996,6 +1045,16 @@ select:hover {
   cursor: not-allowed;
 }
 
+.run--desk:not(:disabled) {
+  color: var(--tide-ink);
+  background: var(--tide);
+  border-color: var(--tide-deep);
+}
+
+.run--desk:hover:not(:disabled) {
+  background: var(--tide-deep);
+}
+
 .run--compact {
   min-width: 0;
   min-height: 2.75rem;
@@ -1053,6 +1112,10 @@ kbd {
   inset: 0 0 auto 0;
   height: 4px;
   background: var(--ink);
+}
+
+.ticket[data-berth="device"]::before {
+  background: var(--tide);
 }
 
 @media (min-width: 56rem) {
@@ -1163,6 +1226,15 @@ kbd {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.4rem;
+}
+
+.stages--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ticket[data-berth="device"] .stage.is-active .stage-bar,
+.ticket[data-berth="device"] .progress-fill {
+  background: var(--tide);
 }
 
 .stage {
@@ -1348,7 +1420,8 @@ kbd {
   }
 }
 
-.notice {
+.notice,
+.disclaimer {
   margin: 0 0 var(--space-3);
   padding: 0.6rem 0.75rem;
   font-size: 0.875rem;
@@ -1358,6 +1431,60 @@ kbd {
   border-left: 3px solid var(--warn);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   overflow-wrap: anywhere;
+}
+
+.history {
+  margin-top: var(--space-2);
+}
+
+.history-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.history-item {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) ease,
+    border-color var(--dur-micro) ease, transform var(--dur-micro) var(--ease-out);
+}
+
+.history-item:hover {
+  border-color: var(--rule-strong);
+  background: var(--hover);
+}
+
+.history-item:active {
+  transform: scale(0.98);
+}
+
+.history-item strong {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.history-item span {
+  color: var(--mute);
+  font-size: 0.8rem;
+}
+
+.history-empty {
+  margin: var(--space-2) 0 0;
+  color: var(--mute);
+  font-size: 0.875rem;
 }
 
 .error-message {
@@ -1874,7 +2001,8 @@ kbd {
   .ghost:active:not(:disabled),
   .file-action:active,
   .theme-toggle:active,
-  .info-close:active {
+  .info-close:active,
+  .history-item:active {
     transform: none;
   }
 

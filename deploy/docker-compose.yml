@@ -46,6 +46,9 @@ services:
       WEB_DIR: /app/web
       MAX_UPLOAD_BYTES: "41943040"
       JOB_TTL_SECONDS: "900"
+      MAX_QUEUE_DEPTH: "8"
+      MAX_PAGES: "200"
+      MIN_DISK_MB: "512"
     volumes:
       - jobs:/data/jobs
     ports:
@@ -87,6 +90,7 @@ services:
       EASYOCR_MODULE_PATH: /models/easyocr
       OMP_NUM_THREADS: "2"
       MKL_NUM_THREADS: "2"
+      MAX_PAGES: "200"
     volumes:
       - jobs:/data/jobs
       - models:/models

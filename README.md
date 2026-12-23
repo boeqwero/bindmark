@@ -1,31 +1,45 @@
-# PDFPaywallFree
+# Bindmark
 
-Zero-paywall, privacy-first PDF jobs that commercial sites keep behind a subscription.
+Zero-paywall PDF jobs. Display name is Bindmark. The GitHub repository, Cloudflare Worker, Compose project, and VM path stay `pdf-paywall-free` / `pdfpaywallfree` so existing routing does not break.
 
-This MVP does four things only:
+On this device (no upload):
+
+1. **Merge PDFs** and **split or extract** pages.
+2. **Rotate, reorder, delete** pages.
+3. **Watermark, page numbers, Bates** stamp.
+4. **Images to PDF** (JPEG, PNG, WebP).
+
+On the press (queued, then deleted):
 
 1. **Searchable PDF**: scanned PDF or photo to a PDF with a text layer (OCRmyPDF + Tesseract).
 2. **Tables to Excel and CSV**: receipts, statements, and scanned tables (Docling, then pandas/openpyxl).
 3. **Smart compression**: Ghostscript presets (email / balanced / print). No watermark.
 4. **PDF to Word**: pdf2docx, with an honest status when the file looks scanned.
+5. **PDF to images**: Poppler page export, 72–150 dpi, zip.
+6. **Open with password**: qpdf decrypts only with the password you already have. Bindmark does not guess or crack.
+7. **Flatten annotations**: qpdf, Ghostscript fallback.
 
-No merge, split, or rotate. Files are not kept: they are deleted on download or after 15 minutes.
+Press files are deleted on download or after 15 minutes. Recent job kinds stay in this browser only.
 
 ## Layout
 
 ```
-apps/web            static workbench
-apps/api            FastAPI jobs API, rate limits, purge
-workers/pdf-engine  OCRmyPDF, Ghostscript, Docling, pdf2docx
+apps/web            static workbench (pdf-lib for desk jobs)
+apps/api            FastAPI jobs API, rate limits, purge, /health
+workers/pdf-engine  OCRmyPDF, Ghostscript, Docling, pdf2docx, qpdf, Poppler
 deploy/             compose, resource caps, cloudflared example
 ```
 
-## Limits (MVP)
+## Limits
 
 - Upload cap: 40 MB
-- Per-IP: 8 jobs per hour, 1 running job
-- Job timeouts: OCR/tables 5 min, Word 2 min, compress 90 s
+- Page cap: 200 (press PDFs)
+- Queue depth: 8
+- Per-IP: 8 press jobs per hour, 1 running job
+- Job timeouts: OCR/tables 5 min, Word 2 min, compress/images/flatten 90 s, unlock 60 s
+- Light kinds (compress, images, unlock, flatten) retry once on a transient queue failure
 - Bind: `127.0.0.1:8088` (raw ports stay closed)
+- Worker concurrency: 1 (8 GB / 4 CPU cap on Ubuntu 20.04 cgroup v1)
 
 ## Run on the host
 
@@ -37,6 +51,12 @@ cd ~/apps/pdf-paywall-free
 sudo docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
+Rebuild API and worker without touching a running tunnel:
+
+```bash
+sudo docker compose -f deploy/docker-compose.yml up -d --build api worker
+```
+
 First worker build pulls a CPU PyTorch wheel and OS packages. First Docling job then downloads layout/OCR models into the `models` volume (often 1–2 minutes and several hundred MB). Later jobs reuse the volume.
 
 ## Verification
@@ -44,7 +64,7 @@ First worker build pulls a CPU PyTorch wheel and OS packages. First Docling job 
 From the VM, or through `ssh -L 8088:127.0.0.1:8088`:
 
 ```bash
-# Health
+# Health (redis, queue_depth, workers, disk, kinds)
 curl -sS http://127.0.0.1:8088/health
 
 # Oversized file must be 413
@@ -56,12 +76,12 @@ curl -sS -o /tmp/oversize.json -w '%{http_code}\n' \
 # expect 413 and {"error":"file too large",...}
 rm -f /tmp/too-big.pdf
 
-# Temp-file deletion after download
-# (use a real small PDF for kind=compress, then)
-# JOB=...
-# curl -sS -O -J http://127.0.0.1:8088/api/jobs/$JOB/download
-# sudo docker compose -f deploy/docker-compose.yml exec api ls /data/jobs/$JOB
-# expect: ls: cannot access ... No such file or directory
+# Corrupt PDF must be 400
+printf 'not a pdf' > /tmp/corrupt.pdf
+curl -sS -o /tmp/corrupt.json -w '%{http_code}\n' \
+  -F 'kind=compress' -F 'file=@/tmp/corrupt.pdf;type=application/pdf' \
+  http://127.0.0.1:8088/api/jobs
+rm -f /tmp/corrupt.pdf
 ```
 
 TTL purge (no download): wait 15 minutes after `done`, or 10 minutes after `error`, then:

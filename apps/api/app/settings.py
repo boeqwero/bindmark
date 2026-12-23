@@ -13,7 +13,10 @@ class Settings(BaseSettings):
     rate_limit_jobs: int = 8
     rate_limit_window: int = 3600
     max_concurrent_per_ip: int = 1
-    version: str = "0.1.0"
+    max_queue_depth: int = 8
+    max_pages: int = 200
+    min_disk_mb: int = 512
+    version: str = "0.2.0"
     queue_name: str = "pdf"
 
 

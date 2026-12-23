@@ -27,6 +27,9 @@ KIND_SUFFIXES = {
     "tables": OCR_TABLE_SUFFIXES,
     "compress": PDF_SUFFIXES,
     "docx": PDF_SUFFIXES,
+    "images": PDF_SUFFIXES,
+    "unlock": PDF_SUFFIXES,
+    "flatten": PDF_SUFFIXES,
 }
 
 
@@ -87,7 +90,7 @@ def check_upload(kind: str, filename: str, size: int, head: bytes) -> str:
             },
         )
     sniffed = sniff_kind(head, suffix)
-    if kind in ("compress", "docx") and sniffed != "pdf":
+    if kind in ("compress", "docx", "images", "unlock", "flatten") and sniffed != "pdf":
         raise HTTPException(400, {"error": "this job needs a PDF"})
     if sniffed is None:
         raise HTTPException(400, {"error": "file is not a PDF or a still image"})

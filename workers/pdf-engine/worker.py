@@ -9,8 +9,16 @@ from pathlib import Path
 
 from redis import Redis
 
-from runners import run_compress, run_docx, run_ocr, run_tables
-from runners.common import EngineError
+from runners import (
+    run_compress,
+    run_docx,
+    run_flatten,
+    run_images,
+    run_ocr,
+    run_tables,
+    run_unlock,
+)
+from runners.common import EngineError, assert_page_cap
 
 log = logging.getLogger("pdf-engine")
 logging.basicConfig(level=logging.INFO)
@@ -20,6 +28,9 @@ TIMEOUTS = {
     "tables": 280,
     "compress": 80,
     "docx": 110,
+    "images": 90,
+    "unlock": 60,
+    "flatten": 90,
 }
 
 RUNNERS = {
@@ -27,6 +38,9 @@ RUNNERS = {
     "tables": run_tables,
     "compress": run_compress,
     "docx": run_docx,
+    "images": run_images,
+    "unlock": run_unlock,
+    "flatten": run_flatten,
 }
 
 
@@ -52,6 +66,7 @@ def run_job(job_id: str) -> str:
     job["status"] = "running"
     _save(r, job)
     kind = job.get("kind")
+    log.info(json.dumps({"job_id": job_id, "kind": kind, "event": "start"}))
     runner = RUNNERS.get(kind)
     if not runner:
         job["status"] = "error"
@@ -60,6 +75,9 @@ def run_job(job_id: str) -> str:
         return "error"
     job_dir = Path(os.environ.get("JOB_DIR", "/data/jobs")) / job_id
     try:
+        src = next(iter(sorted(job_dir.glob("input.*"))), None)
+        if src and src.suffix.lower() == ".pdf" and kind != "unlock":
+            assert_page_cap(src)
         result = runner(job_dir, job.get("options") or {}, TIMEOUTS.get(kind, 60))
         job["status"] = "done"
         job["output_path"] = str(result.output)
@@ -68,14 +86,16 @@ def run_job(job_id: str) -> str:
         job["warning"] = result.warning
         job["error"] = None
         _save(r, job)
+        log.info(json.dumps({"job_id": job_id, "kind": kind, "event": "done"}))
         return "done"
     except EngineError as exc:
         job["status"] = "error"
         job["error"] = str(exc)
         _save(r, job)
+        log.info(json.dumps({"job_id": job_id, "kind": kind, "event": "error"}))
         return "error"
     except Exception as exc:  # noqa: BLE001
-        log.exception("job %s crashed", job_id)
+        log.exception(json.dumps({"job_id": job_id, "kind": kind, "event": "crash"}))
         job["status"] = "error"
         job["error"] = f"engine crashed: {exc}"[:800]
         job["trace"] = traceback.format_exc()[-2000:]
