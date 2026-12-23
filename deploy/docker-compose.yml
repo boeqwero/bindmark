@@ -88,8 +88,8 @@ services:
       HF_HOME: /models/hf
       DOCLING_CACHE_DIR: /models/docling
       EASYOCR_MODULE_PATH: /models/easyocr
-      OMP_NUM_THREADS: "2"
-      MKL_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
       MAX_PAGES: "200"
     volumes:
       - jobs:/data/jobs

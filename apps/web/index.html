@@ -109,111 +109,60 @@
               <legend class="job-group-label">On this device</legend>
               <label class="job" data-berth="device">
                 <input type="radio" name="kind" value="merge" />
-                <span class="job-body">
-                  <strong>Merge PDFs</strong>
-                  <span class="job-desc">Stack files in the order you drop them.</span>
-                </span>
+                <span class="job-body"><strong>Merge PDFs</strong></span>
               </label>
               <label class="job" data-berth="device">
                 <input type="radio" name="kind" value="split" />
-                <span class="job-body">
-                  <strong>Split or extract</strong>
-                  <span class="job-desc">Keep a page range as a new PDF.</span>
-                </span>
+                <span class="job-body"><strong>Split or extract</strong></span>
               </label>
               <label class="job" data-berth="device">
                 <input type="radio" name="kind" value="pages" />
-                <span class="job-body">
-                  <strong>Rotate, reorder, delete</strong>
-                  <span class="job-desc">Fix page order without an upload.</span>
-                </span>
+                <span class="job-body"><strong>Rotate, reorder, delete</strong></span>
               </label>
               <label class="job" data-berth="device">
                 <input type="radio" name="kind" value="stamp" />
-                <span class="job-body">
-                  <strong>Watermark, numbers, Bates</strong>
-                  <span class="job-desc">Stamp text on every page in this tab.</span>
-                </span>
+                <span class="job-body"><strong>Watermark, numbers, Bates</strong></span>
               </label>
               <label class="job" data-berth="device">
                 <input type="radio" name="kind" value="img2pdf" />
-                <span class="job-body">
-                  <strong>Images to PDF</strong>
-                  <span class="job-desc">JPG, PNG, or WebP into one PDF.</span>
-                </span>
+                <span class="job-body"><strong>Images to PDF</strong></span>
               </label>
             </fieldset>
             <fieldset class="jobs jobs--press">
               <legend class="job-group-label">On the press</legend>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="ocr" checked />
-                <span class="job-body">
-                  <strong>Searchable PDF</strong>
-                  <span class="job-desc">
-                    Scanned PDF or photo. Tesseract writes a text layer you can
-                    select and search.
-                  </span>
-                </span>
+                <span class="job-body"><strong>Searchable PDF</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="tables" />
-                <span class="job-body">
-                  <strong>Tables to Excel and CSV</strong>
-                  <span class="job-desc">
-                    Receipts, statements, and scanned tables. You get both formats
-                    in a zip.
-                  </span>
-                </span>
+                <span class="job-body"><strong>Tables to Excel and CSV</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="compress" />
-                <span class="job-body">
-                  <strong>Smart compression</strong>
-                  <span class="job-desc">
-                    Email, balanced, or print. Ghostscript, no watermark, no extra
-                    blur preset.
-                  </span>
-                </span>
+                <span class="job-body"><strong>Smart compression</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="docx" />
-                <span class="job-body">
-                  <strong>PDF to Word</strong>
-                  <span class="job-desc">
-                    Digital PDFs become .docx. Scanned files get a warning; OCR
-                    them first.
-                  </span>
-                </span>
+                <span class="job-body"><strong>PDF to Word</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="images" />
-                <span class="job-body">
-                  <strong>PDF to images</strong>
-                  <span class="job-desc">
-                    One PNG or JPEG per page, 150 dpi cap, returned as a zip.
-                  </span>
-                </span>
+                <span class="job-body"><strong>PDF to images</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="unlock" />
-                <span class="job-body">
-                  <strong>Open with password</strong>
-                  <span class="job-desc">
-                    Opens a PDF you already have a password for. Bindmark does not
-                    guess or crack.
-                  </span>
-                </span>
+                <span class="job-body"><strong>Open with password</strong></span>
               </label>
               <label class="job" data-berth="press">
                 <input type="radio" name="kind" value="flatten" />
-                <span class="job-body">
-                  <strong>Flatten annotations</strong>
-                  <span class="job-desc">
-                    Bake comments and form fields into the page so they print as ink.
-                  </span>
-                </span>
+                <span class="job-body"><strong>Flatten annotations</strong></span>
               </label>
             </fieldset>
+            <p id="job-caption" class="job-caption" data-berth="press">
+              Scanned PDF or photo. Tesseract writes a text layer you can select
+              and search.
+            </p>
           </div>
         </section>
 
@@ -266,6 +215,13 @@
                   Remove
                 </button>
               </span>
+            </div>
+            <ol id="file-list" class="file-list" hidden></ol>
+            <div id="file-more" class="file-more" hidden>
+              <label for="file" class="file-action" id="file-add">Add more</label>
+              <button type="button" id="file-clear" class="file-action file-action--quiet">
+                Remove all
+              </button>
             </div>
           </div>
           <p id="file-hint" class="hint">PDF, JPEG, PNG, or TIFF. 40 MB cap.</p>
@@ -349,15 +305,37 @@
 
         <div id="pages-options" class="panel options" hidden>
           <h2 class="section-title">Page edits</h2>
-          <div class="field">
-            <label for="rotate">Rotate</label>
-            <select id="rotate" name="rotate">
-              <option value="0" selected>No rotation</option>
-              <option value="90">90° clockwise</option>
-              <option value="180">180°</option>
-              <option value="270">90° counter-clockwise</option>
-            </select>
-          </div>
+          <fieldset class="presets" id="rotate-presets">
+            <legend>Rotate</legend>
+            <label class="preset">
+              <input type="radio" name="rotate" value="0" checked />
+              <span class="preset-text">
+                <strong>No rotation</strong>
+                <span class="preset-note">Keep the current orientation.</span>
+              </span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="rotate" value="90" />
+              <span class="preset-text">
+                <strong>90° clockwise</strong>
+                <span class="preset-note">Turn pages to the right.</span>
+              </span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="rotate" value="180" />
+              <span class="preset-text">
+                <strong>180°</strong>
+                <span class="preset-note">Flip pages upside down.</span>
+              </span>
+            </label>
+            <label class="preset">
+              <input type="radio" name="rotate" value="270" />
+              <span class="preset-text">
+                <strong>90° counter-clockwise</strong>
+                <span class="preset-note">Turn pages to the left.</span>
+              </span>
+            </label>
+          </fieldset>
           <div class="field">
             <label for="rotate-pages">Rotate only these pages</label>
             <input id="rotate-pages" name="rotate_pages" type="text" placeholder="All pages" autocomplete="off" />
@@ -379,6 +357,11 @@
           <div class="field">
             <label for="watermark">Watermark text</label>
             <input id="watermark" name="watermark" type="text" maxlength="80" autocomplete="off" />
+            <div class="chip-row" role="group" aria-label="Watermark presets">
+              <button type="button" class="chip" data-stamp="CONFIDENTIAL">Confidential</button>
+              <button type="button" class="chip" data-stamp="DRAFT">Draft</button>
+              <button type="button" class="chip" data-stamp="COPY">Copy</button>
+            </div>
           </div>
           <label class="check">
             <input type="checkbox" id="page-numbers" name="page_numbers" value="1" />
@@ -596,7 +579,7 @@
       </div>
       <div class="colophon-base">
         <p class="colophon-mark">Bindmark. Philimon Qwero. MIT license.</p>
-        <p class="colophon-note">On-device PDF tools, four hosted presses, no account, no archive.</p>
+        <p class="colophon-note">On-device PDF tools, hosted press jobs, no account, no archive.</p>
       </div>
     </footer>
 
@@ -682,7 +665,7 @@
               Press jobs run on open-source tools: OCRmyPDF and Tesseract for
               searchable PDFs; Docling, pandas, and openpyxl for table extraction;
               Ghostscript for compression; pdf2docx for Word output; qpdf and
-              Poppler for unlock, flatten, and page images; pypdf and Pillow for
+              Poppler for open-with-password, flatten, and page images; pypdf and Pillow for
               PDF and image handling; FastAPI and Redis Queue for the API and
               queue. On-device jobs use pdf-lib in this tab.
             </p>

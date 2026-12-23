@@ -64,6 +64,9 @@ def test_index_serves_workbench(client):
     assert "PDFPaywallFree" not in response.text
     assert 'value="ocr"' in response.text
     assert 'value="merge"' in response.text
+    assert 'id="job-caption"' in response.text
+    assert 'id="file-list"' in response.text
+    assert "four hosted presses" not in response.text
 
 
 def test_vendor_pdf_lib_is_served(client):

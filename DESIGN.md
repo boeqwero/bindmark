@@ -44,9 +44,9 @@ Top mast with logo lockup and wordmark, a one-line lede, and a theme toggle. Mai
 
 ## Interaction
 
-- Jobs stay native radios in two groups (On this device / On the press); arrow keys move within a group. Selected press row is ink-marked; selected desk row is tide-marked.
-- File input is a dropzone: click, keyboard, or drag-and-drop. Merge and images-to-PDF take more than one file. Client-side checks mirror the server for press jobs (type per job, 40 MB cap, empty file). Attached files show name, size, type badge, Replace, and Remove.
-- Options swap with the job. OCR and tables show an accuracy disclaimer. Open-with-password takes a password that is not stored in localStorage.
+- Jobs stay native radios in two compact groups (On this device / On the press). Names sit on a dense chip grid; the selected job's one-line caption sits under the grid (tide rule for desk, rust for press). Arrow keys move within a group. Selected press chip is ink-marked; selected desk chip is tide-marked.
+- File input is a dropzone: click, keyboard, or drag-and-drop. Merge and images-to-PDF take more than one file. Client-side checks mirror the server for press jobs (type per job, 40 MB cap, empty file). One file shows a card with name, size, type badge, Replace, and Remove. Two or more files become a numbered list with Up, Down, and Remove so merge order is visible. Desk PDFs under 12 MB also show a page count once pdf-lib has loaded.
+- Options swap with the job. OCR and tables show an accuracy disclaimer. Open-with-password takes a password that is not stored in localStorage. Watermark has CONFIDENTIAL / DRAFT / COPY chips that fill the text field. Rotate is four radio presets, not a hidden select.
 - Run button is disabled until a valid file is attached. Desk jobs use the tide fill; press jobs use rust. `Ctrl/Cmd + Enter` runs. Desk jobs run via vendored pdf-lib in this tab. Press uploads use real XHR progress; queued/running use an indeterminate bar, elapsed timer, and a stage rail (Upload, Queue, Press, Ready on the press; Attach, Desk, Ready on the device).
 - Ticket states: empty briefing for the chosen job, uploading, queued, running, ready (stats, warning, download, discard), downloading, collected, cancelled, error (message, hint, try again, clear). Cancel calls `DELETE /api/jobs/{id}` for press jobs. Download fetches the file, saves it, then confirms the server-side deletion. Desk downloads save a blob that never left the tab.
 - Recent job kinds (not files, not passwords) live in `localStorage` under `bindmark-history`.
@@ -64,6 +64,6 @@ Top mast with logo lockup and wordmark, a one-line lede, and a theme toggle. Mai
 - Paper and serif: the object is a PDF, not a cloud console.
 - Dark mode keeps warm charcoal and cream instead of neutral gray, so the docket survives at night.
 - Rust on the press run, progress, and logo dot: that is the hosted decision. Tide on desk jobs: they never leave the tab, so they get a different ink.
-- Radios in two groups, not identical cards: OCR is still the hard one; desk tools are a second berth, not a marketing grid.
+- Compact radio chips instead of twelve stacked cards: the names have to fit on one screen with the ticket. The caption under the grid is the selected job, so the long copy is not repeated twelve times.
 - Ticket card with perforation notches and offset paper shadow: it is the one object that changes state, so it carries the product's identity.
 - Footer information opens in a dialog rather than growing the workbench: the app stays one task, but every required policy is one click away.

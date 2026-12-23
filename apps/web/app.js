@@ -40,6 +40,10 @@ const infoClose = document.getElementById("info-close");
 const historyList = document.getElementById("history-list");
 const historyEmpty = document.getElementById("history-empty");
 const historyClear = document.getElementById("history-clear");
+const jobCaption = document.getElementById("job-caption");
+const fileList = document.getElementById("file-list");
+const fileMore = document.getElementById("file-more");
+const fileClear = document.getElementById("file-clear");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -54,6 +58,7 @@ const DESK_NOTE = "This stays in this tab. Nothing is uploaded. No account.";
 const JOBS = {
   merge: {
     name: "Merge PDFs",
+    blurb: "Stack files in the order you drop them. Nothing is uploaded.",
     run: "Merge these PDFs",
     result: "One PDF in the order you attached",
     accepts: "Two or more PDFs",
@@ -68,6 +73,7 @@ const JOBS = {
   },
   split: {
     name: "Split or extract",
+    blurb: "Keep a page range as a new PDF. This stays in the tab.",
     run: "Extract pages",
     result: "A PDF with only the pages you keep",
     accepts: "PDF only",
@@ -79,6 +85,7 @@ const JOBS = {
   },
   pages: {
     name: "Rotate, reorder, delete",
+    blurb: "Fix page order, rotation, or extras without an upload.",
     run: "Edit pages",
     result: "A PDF with the pages rotated, reordered, or removed",
     accepts: "PDF only",
@@ -90,6 +97,7 @@ const JOBS = {
   },
   stamp: {
     name: "Watermark, numbers, Bates",
+    blurb: "Stamp text, page numbers, or Bates marks on every page in this tab.",
     run: "Stamp this PDF",
     result: "A PDF with watermark, page numbers, or Bates marks",
     accepts: "PDF only",
@@ -101,6 +109,7 @@ const JOBS = {
   },
   img2pdf: {
     name: "Images to PDF",
+    blurb: "JPG, PNG, or WebP into one PDF, one page per image.",
     run: "Make a PDF",
     result: "One PDF, one page per image",
     accepts: "JPEG, PNG, or WebP",
@@ -115,6 +124,7 @@ const JOBS = {
   },
   ocr: {
     name: "Searchable PDF",
+    blurb: "Scanned PDF or photo. Tesseract writes a text layer you can select and search.",
     run: "Make searchable PDF",
     result: "A PDF with a selectable, searchable text layer",
     accepts: "PDF, JPEG, PNG or TIFF",
@@ -129,6 +139,7 @@ const JOBS = {
   },
   tables: {
     name: "Tables to Excel and CSV",
+    blurb: "Receipts, statements, and scanned tables. You get Excel and CSV in a zip.",
     run: "Extract tables",
     result: "A zip with Excel (.xlsx) and CSV files for each table",
     accepts: "PDF, JPEG, PNG or TIFF",
@@ -143,6 +154,7 @@ const JOBS = {
   },
   compress: {
     name: "Smart compression",
+    blurb: "Email, balanced, or print. Ghostscript, no watermark.",
     run: "Compress this PDF",
     result: "A smaller PDF, no watermark",
     accepts: "PDF only",
@@ -154,6 +166,7 @@ const JOBS = {
   },
   docx: {
     name: "PDF to Word",
+    blurb: "Digital PDFs become .docx. Scanned files get a warning; OCR them first.",
     run: "Convert to Word",
     result: "A Word document (.docx)",
     accepts: "PDF only",
@@ -165,6 +178,7 @@ const JOBS = {
   },
   images: {
     name: "PDF to images",
+    blurb: "One PNG or JPEG per page, 150 dpi cap, returned as a zip.",
     run: "Export page images",
     result: "A zip of PNG or JPEG pages, 150 dpi cap",
     accepts: "PDF only",
@@ -176,6 +190,7 @@ const JOBS = {
   },
   unlock: {
     name: "Open with password",
+    blurb: "Opens a PDF you already have a password for. Bindmark does not guess or crack.",
     run: "Open this PDF",
     result: "A PDF without owner restrictions, if the password is correct",
     accepts: "PDF only",
@@ -187,6 +202,7 @@ const JOBS = {
   },
   flatten: {
     name: "Flatten annotations",
+    blurb: "Bake comments and form fields into the page so they print as ink.",
     run: "Flatten this PDF",
     result: "A PDF with comments and form fields baked into the page",
     accepts: "PDF only",
@@ -237,6 +253,8 @@ const state = {
   pollFailures: 0,
   lastStatus: "",
   pdfLibReady: false,
+  inspectToken: 0,
+  pageCounts: [],
 };
 
 /* ---------- small helpers ---------- */
@@ -581,10 +599,19 @@ async function ensurePdfLib() {
 }
 
 function prefetchPdfLib() {
-  if (state.pdfLibReady || JOBS[selectedKind()].berth !== "device") return;
+  if (state.pdfLibReady) return;
   ensurePdfLib().catch(() => {
     /* run path reports the error */
   });
+}
+
+function idlePrefetchPdfLib() {
+  const start = () => prefetchPdfLib();
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(start, { timeout: 1200 });
+  } else {
+    window.setTimeout(start, 280);
+  }
 }
 
 function readHistory() {
@@ -995,30 +1022,101 @@ function updateRunState() {
   runButton.classList.toggle("run--desk", job.berth === "device");
   fileInput.disabled = busy;
   fileRemove.disabled = busy;
+  if (fileClear) fileClear.disabled = busy;
+  if (fileList) {
+    fileList.querySelectorAll("button").forEach((button) => {
+      button.disabled = busy;
+    });
+  }
   dropzone.classList.toggle("is-busy", busy);
   ticket.setAttribute("aria-busy", String(busy));
 }
 
+function fileMetaLine(file, index) {
+  const parts = [`${bytes(file.size)} · ${typeLabel(file.name)}`];
+  const pages = state.pageCounts[index];
+  if (Number.isFinite(pages) && pages > 0) {
+    parts.push(`${pages} page${pages === 1 ? "" : "s"}`);
+  }
+  return parts.join(" · ");
+}
+
+function renderFileList() {
+  if (!fileList) return;
+  fileList.replaceChildren();
+  state.files.forEach((file, index) => {
+    const li = document.createElement("li");
+    li.className = "file-row";
+    const badge = document.createElement("span");
+    badge.className = "file-badge";
+    badge.textContent = badgeFor(file.name);
+    badge.setAttribute("aria-hidden", "true");
+    const info = document.createElement("span");
+    info.className = "file-info";
+    const name = document.createElement("strong");
+    name.className = "file-name";
+    name.textContent = file.name;
+    name.title = file.name;
+    const meta = document.createElement("span");
+    meta.className = "file-meta";
+    meta.textContent = fileMetaLine(file, index);
+    info.append(name, meta);
+    const actions = document.createElement("span");
+    actions.className = "file-actions";
+    if (index > 0) {
+      const up = document.createElement("button");
+      up.type = "button";
+      up.className = "file-action";
+      up.dataset.move = String(index);
+      up.dataset.dir = "-1";
+      up.setAttribute("aria-label", `Move ${file.name} up`);
+      up.textContent = "Up";
+      actions.appendChild(up);
+    }
+    if (index < state.files.length - 1) {
+      const down = document.createElement("button");
+      down.type = "button";
+      down.className = "file-action";
+      down.dataset.move = String(index);
+      down.dataset.dir = "1";
+      down.setAttribute("aria-label", `Move ${file.name} down`);
+      down.textContent = "Down";
+      actions.appendChild(down);
+    }
+    const drop = document.createElement("button");
+    drop.type = "button";
+    drop.className = "file-action file-action--quiet";
+    drop.dataset.drop = String(index);
+    drop.setAttribute("aria-label", `Remove ${file.name}`);
+    drop.textContent = "Remove";
+    actions.appendChild(drop);
+    li.append(badge, info, actions);
+    fileList.appendChild(li);
+  });
+}
+
 function syncFileUI() {
   const hasFile = state.files.length > 0;
+  const many = state.files.length > 1;
+  const job = JOBS[selectedKind()];
   dropzone.dataset.state = hasFile
     ? state.fileError
       ? "invalid"
       : "attached"
     : "empty";
   dropzonePick.hidden = hasFile;
-  fileCard.hidden = !hasFile;
-  if (hasFile) {
+  fileCard.hidden = !hasFile || many;
+  if (fileList) fileList.hidden = !many;
+  if (fileMore) fileMore.hidden = !many;
+  if (hasFile && !many) {
     const first = state.files[0];
-    fileName.textContent =
-      state.files.length === 1 ? first.name : `${first.name} + ${state.files.length - 1} more`;
-    fileName.title = state.files.map((file) => file.name).join(", ");
-    fileBadge.textContent = state.files.length > 1 ? String(state.files.length) : badgeFor(first.name);
-    fileMeta.textContent =
-      state.files.length === 1
-        ? `${bytes(first.size)} · ${typeLabel(first.name)}`
-        : `${bytes(filesTotal())} · ${state.files.length} files`;
+    fileName.textContent = first.name;
+    fileName.title = first.name;
+    fileBadge.textContent = badgeFor(first.name);
+    fileMeta.textContent = fileMetaLine(first, 0);
   }
+  if (many) renderFileList();
+  if (fileReplace) fileReplace.textContent = job.multiple ? "Add or replace" : "Replace";
   fileError.hidden = !state.fileError;
   fileError.textContent = state.fileError || "";
   if (state.phase === "error") {
@@ -1064,11 +1162,15 @@ function syncKind() {
     }
   }
   if (ticketPanel) ticketPanel.dataset.berth = job.berth;
+  if (jobCaption) {
+    jobCaption.textContent = job.blurb || job.hint;
+    jobCaption.dataset.berth = job.berth;
+  }
   if (state.files.length) state.fileError = validateFiles(state.files, kind);
   syncFileUI();
   if (state.phase === "empty") renderEmpty();
   updateRunState();
-  prefetchPdfLib();
+  if (job.berth === "device") prefetchPdfLib();
 }
 
 function settleClosedTicket() {
@@ -1083,10 +1185,70 @@ function settleClosedTicket() {
 function setFiles(list) {
   const files = Array.from(list || []).filter(Boolean);
   state.files = files;
+  state.pageCounts = [];
   state.fileError = files.length ? validateFiles(files, selectedKind()) : "";
   settleClosedTicket();
   syncFileUI();
   if (state.phase === "empty") renderEmpty();
+  inspectAttachedPdfs();
+}
+
+function moveFile(index, dir) {
+  const next = index + dir;
+  if (next < 0 || next >= state.files.length) return;
+  const files = state.files.slice();
+  const counts = state.pageCounts.slice();
+  const [file] = files.splice(index, 1);
+  const [count] = counts.splice(index, 1);
+  files.splice(next, 0, file);
+  counts.splice(next, 0, count);
+  state.files = files;
+  state.pageCounts = counts;
+  settleClosedTicket();
+  syncFileUI();
+  if (state.phase === "empty") renderEmpty();
+}
+
+function dropFile(index) {
+  state.files = state.files.filter((_, i) => i !== index);
+  state.pageCounts = state.pageCounts.filter((_, i) => i !== index);
+  state.fileError = state.files.length ? validateFiles(state.files, selectedKind()) : "";
+  if (!state.files.length) fileInput.value = "";
+  settleClosedTicket();
+  syncFileUI();
+  if (state.phase === "empty") renderEmpty();
+}
+
+async function inspectAttachedPdfs() {
+  const token = ++state.inspectToken;
+  const files = state.files.slice();
+  const job = JOBS[selectedKind()];
+  if (!files.length || !job || job.berth !== "device") return;
+  if (filesTotal() > 12 * 1024 * 1024) return;
+  const needsPdf = files.some((file) => extensionOf(file.name) === ".pdf");
+  if (!needsPdf) return;
+  try {
+    await ensurePdfLib();
+    if (token !== state.inspectToken || !window.BindmarkPdf || !window.BindmarkPdf.pagesIn) return;
+    const counts = [];
+    for (const file of files) {
+      if (extensionOf(file.name) !== ".pdf") {
+        counts.push(0);
+        continue;
+      }
+      try {
+        counts.push(await window.BindmarkPdf.pagesIn(file));
+      } catch {
+        counts.push(0);
+      }
+      if (token !== state.inspectToken) return;
+    }
+    if (token !== state.inspectToken) return;
+    state.pageCounts = counts;
+    syncFileUI();
+  } catch {
+    /* page counts are extra; attach still works */
+  }
 }
 
 /* ---------- timers ---------- */
@@ -1137,8 +1299,9 @@ function deviceOptions(kind) {
     return { ranges: document.getElementById("ranges").value };
   }
   if (kind === "pages") {
+    const rotate = form.querySelector('input[name="rotate"]:checked');
     return {
-      rotate: document.getElementById("rotate").value,
+      rotate: rotate ? rotate.value : "0",
       rotatePages: document.getElementById("rotate-pages").value,
       remove: document.getElementById("remove-pages").value,
       order: document.getElementById("page-order").value,
@@ -1181,7 +1344,15 @@ async function startDeviceJob(kind) {
   try {
     await ensurePdfLib();
     const mapped = kind === "img2pdf" ? "images" : kind;
-    const result = await window.BindmarkPdf.run(mapped, state.files, deviceOptions(kind));
+    const options = deviceOptions(kind);
+    options.onProgress = (done, total, label) => {
+      if (token !== state.token) return;
+      const line = ticket.querySelector(".ticket-line");
+      if (line && total) {
+        line.textContent = `${label || "Working"} (${done} of ${total}).`;
+      }
+    };
+    const result = await window.BindmarkPdf.run(mapped, state.files, options);
     if (token !== state.token) return;
     state.job = {
       id: "local",
@@ -1299,7 +1470,7 @@ function startJob() {
       updateRunState();
       rememberSession(kind);
       announce("Job queued.");
-      schedulePoll(token, 1100);
+      schedulePoll(token, 700);
     } else {
       failJob(detailMessage(payload, xhr.status));
     }
@@ -1315,7 +1486,7 @@ function startJob() {
   xhr.send(data);
 }
 
-function schedulePoll(token, delay = 1400) {
+function schedulePoll(token, delay = 800) {
   stopPoll();
   state.pollTimer = window.setTimeout(() => pollJob(token), delay);
 }
@@ -1361,7 +1532,7 @@ async function pollJob(token) {
       renderActive("queued", payload);
       updateRunState();
     }
-    schedulePoll(token);
+    schedulePoll(token, 900);
     return;
   }
   if (payload.status === "running") {
@@ -1372,7 +1543,7 @@ async function pollJob(token) {
       updateRunState();
       announce("Job running.");
     }
-    schedulePoll(token);
+    schedulePoll(token, 650);
     return;
   }
   if (payload.status === "error") {
@@ -1672,13 +1843,55 @@ fileInput.addEventListener("change", () => {
 fileRemove.addEventListener("click", () => {
   if (BUSY_PHASES.has(state.phase)) return;
   fileInput.value = "";
-  state.files = [];
-  state.fileError = "";
-  settleClosedTicket();
-  syncFileUI();
-  if (state.phase === "empty") renderEmpty();
+  setFiles([]);
   fileInput.focus();
 });
+
+if (fileList) {
+  fileList.addEventListener("click", (event) => {
+    if (BUSY_PHASES.has(state.phase)) return;
+    const button = event.target instanceof Element ? event.target.closest("button") : null;
+    if (!button) return;
+    if (button.dataset.move != null && button.dataset.dir != null) {
+      moveFile(Number.parseInt(button.dataset.move, 10), Number.parseInt(button.dataset.dir, 10));
+      return;
+    }
+    if (button.dataset.drop != null) {
+      dropFile(Number.parseInt(button.dataset.drop, 10));
+    }
+  });
+}
+
+if (fileClear) {
+  fileClear.addEventListener("click", () => {
+    if (BUSY_PHASES.has(state.phase)) return;
+    fileInput.value = "";
+    setFiles([]);
+    fileInput.focus();
+  });
+}
+
+document.querySelectorAll("[data-stamp]").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const field = document.getElementById("watermark");
+    if (!field) return;
+    field.value = chip.dataset.stamp || "";
+    document.querySelectorAll("[data-stamp]").forEach((el) => {
+      el.classList.toggle("is-on", el === chip);
+    });
+    field.focus();
+  });
+});
+
+const watermarkField = document.getElementById("watermark");
+if (watermarkField) {
+  watermarkField.addEventListener("input", () => {
+    const value = watermarkField.value.trim();
+    document.querySelectorAll("[data-stamp]").forEach((el) => {
+      el.classList.toggle("is-on", el.dataset.stamp === value);
+    });
+  });
+}
 
 if (historyList) {
   historyList.addEventListener("click", (event) => {
@@ -1802,3 +2015,4 @@ syncKind();
 renderEmpty();
 renderHistory();
 loadLimits();
+idlePrefetchPdfLib();

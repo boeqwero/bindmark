@@ -23,10 +23,11 @@ def run_images(job_dir: Path, options: dict, timeout: int) -> Result:
         fmt = "jpeg"
     prefix = job_dir / "page"
     flag = "-png" if fmt == "png" else "-jpeg"
-    run_cmd(
-        ["pdftoppm", flag, "-r", str(dpi), str(src), str(prefix)],
-        timeout=timeout,
-    )
+    cmd = ["pdftoppm", "-q", flag]
+    if fmt == "jpeg":
+        cmd.extend(["-jpegopt", "quality=82"])
+    cmd.extend(["-r", str(dpi), str(src), str(prefix)])
+    run_cmd(cmd, timeout=timeout)
     pages = sorted(job_dir.glob("page*.png")) + sorted(job_dir.glob("page*.jpg"))
     pages = [p for p in pages if p.is_file()]
     if not pages:

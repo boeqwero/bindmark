@@ -21,9 +21,9 @@ def run_ocr(job_dir: Path, options: dict, timeout: int) -> Result:
     cmd = [
         "ocrmypdf",
         "--jobs",
-        "2",
+        "4",
         "--optimize",
-        "1",
+        "0",
         "--output-type",
         "pdf",
         "-l",

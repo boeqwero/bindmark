@@ -10,7 +10,7 @@ PRESETS = {
         "-dColorImageResolution=72",
         "-dGrayImageResolution=72",
         "-dMonoImageResolution=72",
-        "-dColorImageDownsampleType=/Bicubic",
+        "-dColorImageDownsampleType=/Average",
         "-dJPEGQ=40",
     ],
     "balanced": [
@@ -48,6 +48,7 @@ def run_compress(job_dir: Path, options: dict, timeout: int) -> Result:
         "-dQUIET",
         "-dBATCH",
         "-dSAFER",
+        "-dNumRenderingThreads=4",
         "-dDetectDuplicateImages=true",
         "-dCompressFonts=true",
         "-dSubsetFonts=true",

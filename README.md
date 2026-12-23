@@ -37,6 +37,8 @@ deploy/             compose, resource caps, cloudflared example
 - Queue depth: 8
 - Per-IP: 8 press jobs per hour, 1 running job
 - Job timeouts: OCR/tables 5 min, Word 2 min, compress/images/flatten 90 s, unlock 60 s
+- OCR uses 4 Tesseract jobs and skips extra PDF optimize so the text layer lands sooner
+- On-device jobs yield to the tab while they run and save with object streams
 - Light kinds (compress, images, unlock, flatten) retry once on a transient queue failure
 - Bind: `127.0.0.1:8088` (raw ports stay closed)
 - Worker concurrency: 1 (8 GB / 4 CPU cap on Ubuntu 20.04 cgroup v1)
