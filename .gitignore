@@ -25,5 +25,6 @@ models/
 anti-slop/
 node_modules/
 dist/
+.wrangler/
 .idea/
 .vscode/

@@ -30,13 +30,19 @@ KIND_SUFFIXES = {
 }
 
 
+# Cross-zone Worker subrequests overwrite CF-Connecting-IP with this address.
+# https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-connecting-ip-in-worker-subrequests
+WORKERS_SUBREQUEST_IPS = {"2a06:98c0:3600::103"}
+
+
 def client_ip(request: Request) -> str:
-    cf = request.headers.get("cf-connecting-ip")
-    if cf:
-        return cf.strip()
     forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    forwarded_first = forwarded.split(",")[0].strip() if forwarded else ""
+    cf = (request.headers.get("cf-connecting-ip") or "").strip()
+    if cf and cf not in WORKERS_SUBREQUEST_IPS:
+        return cf
+    if forwarded_first:
+        return forwarded_first
     if request.client:
         return request.client.host
     return "0.0.0.0"

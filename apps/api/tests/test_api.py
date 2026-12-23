@@ -1,9 +1,45 @@
 from pathlib import Path
 
+from starlette.requests import Request
+
+from app.limits import client_ip
 from app.purge import purge_job, sweep
 from app.store import put_job, redis_client
 
 MIN_PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
+
+
+def _request(headers):
+    encoded = [(key.lower().encode(), value.encode()) for key, value in headers.items()]
+    return Request(
+        {
+            "type": "http",
+            "http_version": "1.1",
+            "method": "GET",
+            "scheme": "http",
+            "path": "/",
+            "raw_path": b"/",
+            "query_string": b"",
+            "headers": encoded,
+            "client": ("127.0.0.1", 123),
+            "server": ("test", 80),
+        }
+    )
+
+
+def test_client_ip_prefers_cloudflare():
+    request = _request({"cf-connecting-ip": "203.0.113.9", "x-forwarded-for": "198.51.100.1"})
+    assert client_ip(request) == "203.0.113.9"
+
+
+def test_client_ip_skips_workers_subrequest_address():
+    request = _request(
+        {
+            "cf-connecting-ip": "2a06:98c0:3600::103",
+            "x-forwarded-for": "203.0.113.9",
+        }
+    )
+    assert client_ip(request) == "203.0.113.9"
 
 
 def test_health(client):

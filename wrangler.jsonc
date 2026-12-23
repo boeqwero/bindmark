@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "pdf-paywall-free",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "SITE_URL": "https://pdf-paywall-free.bytebridge.workers.dev",
+    // Quick tunnel hostname. Update and redeploy when cloudflared reprints the URL.
+    "ORIGIN_URL": "https://lows-vocabulary-consultant-automatic.trycloudflare.com"
+  },
+  "assets": {
+    "directory": "./apps/web",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api", "/api/*", "/health"]
+  }
+}

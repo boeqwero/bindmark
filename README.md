@@ -70,6 +70,19 @@ TTL purge (no download): wait 15 minutes after `done`, or 10 minutes after `erro
 sudo docker compose -f deploy/docker-compose.yml exec api ls /data/jobs
 ```
 
+## Cloudflare Workers
+
+The public host is a Wrangler Worker with static assets from `apps/web`. `/api` and `/health` proxy to the VM origin. OCRmyPDF, Tesseract, Ghostscript, and Docling stay in Docker on the host; they cannot run in the Workers isolate.
+
+```bash
+npm install
+npx wrangler deploy --no-autoconfig
+```
+
+Live: https://pdf-paywall-free.bytebridge.workers.dev
+
+`ORIGIN_URL` in `wrangler.jsonc` is the current quick-tunnel hostname. When that URL rotates, update the var and redeploy. Do not create a Pages project or public DNS for this app.
+
 ## Cloudflare Tunnel
 
 This account currently has **no zones and no named tunnels**. Do not invent a public DNS name. `deploy/cloudflared-config.example.yml` is the ingress template for when a domain exists.
