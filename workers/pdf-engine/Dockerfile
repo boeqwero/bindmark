@@ -48,6 +48,9 @@ RUN echo "deb http://deb.debian.org/debian trixie main" > /etc/apt/sources.list.
     && rm -f /etc/apt/sources.list.d/trixie.list \
     && rm -rf /var/lib/apt/lists/*
 
+# ocrmypdf 16.10.1 calls Pdf.check(), which pikepdf 10 removed.
+RUN pip install --no-cache-dir "pikepdf>=9.5.2,<10"
+
 COPY workers/pdf-engine/worker.py /app/worker.py
 COPY workers/pdf-engine/runners /app/runners
 
