@@ -2791,3 +2791,28 @@ body {
     display: none !important;
   }
 }
+
+.seo-faq {
+  width: min(100% - 2rem, 70rem);
+  margin: 0 auto 2rem;
+}
+
+.seo-faq h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.seo-faq details {
+  border-top: 1px solid var(--rule);
+  padding: 0.7rem 0;
+}
+
+.seo-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.seo-faq p {
+  margin: 0.4rem 0 0;
+  color: var(--mute);
+}

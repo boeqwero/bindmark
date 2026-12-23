@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAF9F6"/>
+  <rect x="48" y="48" width="1104" height="534" fill="none" stroke="#18181B" stroke-width="2"/>
+  <path d="M72 72h24M72 72v24M1128 72h-24M1128 72v24M72 558v-24M72 558h24M1128 558h-24M1128 558v-24" fill="none" stroke="#18181B" stroke-width="2"/>
+  <text x="96" y="220" fill="#18181B" font-family="Georgia, 'Times New Roman', serif" font-size="72">Bindmark</text>
+  <text x="96" y="290" fill="#71717A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="32">PDF jobs on this device and on the press</text>
+  <rect x="96" y="360" width="220" height="8" fill="#D94E1F"/>
+  <text x="96" y="430" fill="#18181B" font-family="ui-monospace, monospace" font-size="22">No account. No archive. OCR is free.</text>
+</svg>

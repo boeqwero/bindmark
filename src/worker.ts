@@ -1,3 +1,5 @@
+import { injectSeo, robotsTxt, sitemapXml, siteUrl, toolBySlug } from "./seo";
+
 const HOP_BY_HOP = new Set([
   "connection",
   "keep-alive",
@@ -102,12 +104,45 @@ async function proxyToOrigin(request: Request, env: Env): Promise<Response> {
   });
 }
 
+async function htmlPage(env: Env, request: Request): Promise<string> {
+  const page = await env.ASSETS.fetch(new URL("/", request.url));
+  return page.text();
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    const origin = siteUrl(env.SITE_URL, request.url);
+
     if (shouldProxy(url.pathname)) {
       return proxyToOrigin(request, env);
     }
+
+    if (path === "/robots.txt") {
+      return new Response(robotsTxt(origin), {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" },
+      });
+    }
+
+    if (path === "/sitemap.xml") {
+      return new Response(sitemapXml(origin), {
+        headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" },
+      });
+    }
+
+    const slug = path === "/" ? "" : path.slice(1);
+    const tool = slug ? toolBySlug(slug) : null;
+    if (path === "/" || tool) {
+      const html = injectSeo(await htmlPage(env, request), origin, tool);
+      return new Response(html, {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "public, max-age=300",
+        },
+      });
+    }
+
     return env.ASSETS.fetch(request);
   },
 };

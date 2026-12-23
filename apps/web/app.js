@@ -2747,13 +2747,74 @@ function stationMatch(job, next) {
   return job.station === next;
 }
 
+const TOOL_SLUGS = {
+  merge: "merge-pdf",
+  split: "split-pdf",
+  remove: "remove-pdf-pages",
+  extract: "extract-pdf-pages",
+  organize: "organize-pdf",
+  scan: "scan-to-pdf",
+  reverse: "reverse-pdf-pages",
+  compress: "compress-pdf",
+  repair: "repair-pdf",
+  ocr: "ocr-searchable-pdf",
+  grayscale: "grayscale-pdf",
+  img2pdf: "jpg-to-pdf",
+  word2pdf: "word-to-pdf",
+  ppt2pdf: "powerpoint-to-pdf",
+  xls2pdf: "excel-to-pdf",
+  html2pdf: "html-to-pdf",
+  images: "pdf-to-jpg",
+  docx: "pdf-to-word",
+  pptx: "pdf-to-powerpoint",
+  tables: "pdf-to-excel-tables",
+  pdfa: "pdf-to-pdfa",
+  extractimg: "extract-pdf-images",
+  text: "pdf-to-text",
+  rotate: "rotate-pdf",
+  numbers: "add-page-numbers",
+  watermark: "add-watermark",
+  crop: "crop-pdf",
+  annotate: "add-text-to-pdf",
+  bates: "bates-numbering",
+  forms: "add-pdf-form-fields",
+  unlock: "unlock-pdf",
+  protect: "protect-pdf",
+  redact: "redact-pdf",
+  compare: "compare-pdf",
+  sign: "sign-pdf",
+  flatten: "flatten-pdf",
+};
+
+const SLUG_TO_KIND = Object.fromEntries(
+  Object.entries(TOOL_SLUGS).map(([kind, slug]) => [slug, kind]),
+);
+
+function kindFromLocation() {
+  const slug = location.pathname.replace(/^\/+|\/+$/g, "");
+  if (slug && SLUG_TO_KIND[slug]) return SLUG_TO_KIND[slug];
+  const hash = location.hash.replace(/^#\/?/, "");
+  if (hash && JOBS[hash]) return hash;
+  if (document.body.dataset.tool && JOBS[document.body.dataset.tool]) {
+    return document.body.dataset.tool;
+  }
+  return "";
+}
+
+function toolHref(kind) {
+  const slug = TOOL_SLUGS[kind];
+  return slug ? `/${slug}` : "/";
+}
+
 function showCatalog() {
   const catalog = document.getElementById("catalog");
   const work = document.getElementById("work");
   if (catalog) catalog.hidden = false;
   if (work) work.hidden = true;
-  if (location.hash && location.hash !== "#catalog") {
-    history.replaceState(null, "", location.pathname + location.search);
+  const faq = document.querySelector(".seo-faq");
+  if (faq) faq.hidden = false;
+  if (location.pathname !== "/" || location.hash) {
+    history.replaceState(null, "", "/");
   }
 }
 
@@ -2762,10 +2823,16 @@ function showWorkspace(kind) {
   const work = document.getElementById("work");
   if (catalog) catalog.hidden = true;
   if (work) work.hidden = false;
+  const faq = document.querySelector(".seo-faq");
+  if (faq) faq.hidden = true;
   const radio = form.querySelector(`input[name="kind"][value="${kind}"]`);
   if (radio) {
     radio.checked = true;
     syncKind();
+  }
+  const href = toolHref(kind);
+  if (href !== "/" && location.pathname.replace(/\/$/, "") !== href) {
+    history.replaceState(null, "", href);
   }
   work.scrollIntoView({ block: "start" });
 }
@@ -2887,7 +2954,6 @@ function renderCatalog() {
     btn.innerHTML = `<span class="tool-mark" aria-hidden="true">${toolIcon(kind)}</span><span class="tool-card-copy"><strong>${escapeHtml(job.name)}</strong><span>${escapeHtml(job.blurb)}</span><span class="exec-badge is-${job.berth === "device" ? "local" : "edge"}">${where}</span></span>`;
     btn.addEventListener("click", () => {
       showWorkspace(kind);
-      history.replaceState(null, "", `#/${kind}`);
     });
     grid.appendChild(btn);
   });
@@ -2940,12 +3006,12 @@ function initCatalog() {
       showCatalog();
     });
   });
-  const hash = location.hash.replace(/^#\/?/, "");
-  if (hash && JOBS[hash]) showWorkspace(hash);
+  const boot = kindFromLocation();
+  if (boot) showWorkspace(boot);
   else showCatalog();
-  window.addEventListener("hashchange", () => {
-    const next = location.hash.replace(/^#\/?/, "");
-    if (next && JOBS[next]) showWorkspace(next);
+  window.addEventListener("popstate", () => {
+    const next = kindFromLocation();
+    if (next) showWorkspace(next);
     else showCatalog();
   });
 }
@@ -2988,7 +3054,6 @@ function initCmdk() {
   function choose(kind) {
     close();
     showWorkspace(kind);
-    history.replaceState(null, "", `#/${kind}`);
   }
   if (openBtn) openBtn.addEventListener("click", open);
   overlay.addEventListener("click", (event) => {
