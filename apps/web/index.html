@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta id="theme-color-light" name="theme-color" content="#f4eee3" media="(prefers-color-scheme: light)" />
-    <meta id="theme-color-dark" name="theme-color" content="#14110e" media="(prefers-color-scheme: dark)" />
+    <meta id="theme-color-light" name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
+    <meta id="theme-color-dark" name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
     <title>Bindmark: PDF jobs on this device and on the press</title>
     <meta
       name="description"
@@ -45,34 +45,13 @@
               aria-hidden="true"
               focusable="false"
             >
-              <rect class="logo-tile" width="32" height="32" />
-              <path
-                class="logo-sheet"
-                d="M9 6h9l5 5v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"
-              />
-              <path
-                class="logo-stroke"
-                d="M18 6v5h5"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <path
-                class="logo-stroke"
-                d="M12 16h8M12 19.5h8M12 23h4.5"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-              <circle class="logo-dot" cx="23" cy="23" r="2.2" />
+              <path class="logo-stroke" d="M4 4h6M4 4v6M22 4h6M28 4v6M4 22v6h6M22 28h6v-6" stroke-width="1.5" />
+              <rect class="logo-sheet" x="8" y="8" width="16" height="16" />
+              <circle class="logo-dot" cx="16" cy="16" r="2" />
             </svg>
             <span class="mark-text">Bindmark</span>
           </a>
         </h1>
-        <nav class="mast-nav" aria-label="Stations">
-          <button type="button" class="nav-link" data-station-tab="bindery">Organize</button>
-          <button type="button" class="nav-link" data-station-tab="convert">Convert</button>
-          <button type="button" class="nav-link" data-station-tab="press">Optimize</button>
-          <button type="button" class="nav-link" data-station-tab="vault">Security</button>
-        </nav>
         <div class="header-tools">
           <button type="button" id="cmdk-open" class="search-open">
             Search tools
@@ -116,24 +95,19 @@
     <section id="catalog" class="catalog">
       <div class="catalog-inner">
         <div class="hero-copy">
-          <h2 class="catalog-title">PDF jobs that finish the file</h2>
+          <h2 class="catalog-title">Pick a job. Finish the file.</h2>
           <p class="catalog-lede">
-            Desk jobs stay in this tab. Press jobs delete the file after download.
+            Local tools stay in this tab. Press jobs leave after download.
           </p>
-          <ul class="trust">
-            <li>No account</li>
-            <li>Not stored</li>
-            <li>Deleted after download</li>
-          </ul>
         </div>
         <div class="directory" id="tools">
-          <div id="stations" class="directory-index" role="tablist" aria-label="Tool categories">
+          <div id="stations" class="seg" role="tablist" aria-label="Tool categories">
             <button type="button" class="is-active" data-station-tab="all" role="tab" aria-selected="true">All</button>
             <button type="button" data-station-tab="bindery" role="tab" aria-selected="false">Organize</button>
-            <button type="button" data-station-tab="press" role="tab" aria-selected="false">Optimize</button>
             <button type="button" data-station-tab="convert" role="tab" aria-selected="false">Convert</button>
-            <button type="button" data-station-tab="finish" role="tab" aria-selected="false">Edit</button>
+            <button type="button" data-station-tab="press" role="tab" aria-selected="false">Optimize</button>
             <button type="button" data-station-tab="vault" role="tab" aria-selected="false">Security</button>
+            <button type="button" data-station-tab="device" role="tab" aria-selected="false">On-device only</button>
           </div>
           <div id="tool-grid" class="tool-grid"></div>
         </div>
@@ -141,16 +115,17 @@
     </section>
     <main id="work" class="work workspace" hidden>
       <div class="ws-bar">
-        <button type="button" id="ws-back" class="ghost">All tools</button>
+        <span id="ws-mark" class="tool-mark" aria-hidden="true"></span>
         <p id="ws-title" class="ws-title">Searchable PDF</p>
         <p id="ws-file" class="ws-file"></p>
+        <button type="button" id="ws-back" class="ghost">Change tool</button>
       </div>
       <form id="job-form" class="docket" novalidate>
         <section class="panel" aria-labelledby="jobs-heading">
           <div class="panel-head">
             <h2 id="jobs-heading" class="section-title">Choose a job</h2>
           </div>
-          <div class="switcher" role="group" aria-label="Bindmark tools">
+          <div class="switcher sr-only" role="group" aria-label="Bindmark tools">
             <div id="job-stations" class="stations" role="tablist" aria-label="Shop stations">
               <button type="button" class="station-tab is-active" data-station-tab="all" role="tab" aria-selected="true">All</button>
               <button type="button" class="station-tab" data-station-tab="bindery" role="tab" aria-selected="false">Bindery</button>
@@ -279,28 +254,29 @@
               required
             />
             <label for="file" id="dropzone-pick" class="dropzone-pick">
-              <svg
-                class="dropzone-icon"
-                viewBox="0 0 32 32"
-                width="34"
-                height="34"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M9 4h9l5 5v15a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
-                <path d="M18 4v5h5" />
-                <path d="M15 20v-7" />
-                <path d="m12 16 3-3 3 3" />
+              <svg class="blueprint" viewBox="0 0 220 140" aria-hidden="true" focusable="false">
+                <defs>
+                  <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
+                    <circle cx="1" cy="1" r="0.7" fill="currentColor" opacity="0.22" />
+                  </pattern>
+                </defs>
+                <rect class="blueprint-grid" x="12" y="10" width="196" height="120" fill="url(#dots)" />
+                <path class="crop-mark" d="M20 18h8M20 18v8M200 18h-8M200 18v8M20 122v-8M20 122h8M200 122h-8M200 122v-8" />
+                <g class="sheet-stack">
+                  <rect x="58" y="32" width="88" height="76" />
+                  <rect x="66" y="38" width="88" height="76" />
+                  <path class="fold" d="M142 38v16h16" />
+                </g>
               </svg>
               <span class="dropzone-lead" id="dropzone-lead">Drop a file here</span>
               <span class="dropzone-sub">
                 or <span class="link-like">choose one</span> from your device
               </span>
             </label>
+            <figure id="live-preview" class="live-preview" hidden>
+              <svg id="preview-svg" viewBox="0 0 160 200" aria-hidden="true"></svg>
+              <figcaption>Live layout</figcaption>
+            </figure>
             <div id="file-card" class="file-card" hidden>
               <span id="file-badge" class="file-badge" aria-hidden="true">PDF</span>
               <span class="file-info">
@@ -724,10 +700,7 @@
               <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>
             </p>
           </div>
-          <p class="run-note" id="run-note">
-            The file is deleted after download, or automatically within
-            <span data-ttl>15 minutes</span>. No account. No copy kept.
-          </p>
+          <p class="run-note" id="run-note" hidden></p>
         </div>
 
         <section class="panel history" aria-labelledby="history-heading">
@@ -780,88 +753,13 @@
       </aside>
     </main>
     <footer class="colophon">
-      <div class="colophon-grid">
-        <div class="colophon-brand">
-          <div class="colophon-lockup">
-            <svg
-              class="mark-logo"
-              viewBox="0 0 32 32"
-              width="28"
-              height="28"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect class="logo-tile" width="32" height="32" rx="7" />
-              <path
-                class="logo-sheet"
-                d="M9 6h9l5 5v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"
-              />
-              <path
-                class="logo-stroke"
-                d="M18 6v5h5"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <path
-                class="logo-stroke"
-                d="M12 16h8M12 19.5h8M12 23h4.5"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-              <circle class="logo-dot" cx="23" cy="23" r="2.2" />
-            </svg>
-            <span class="colophon-name">Bindmark</span>
-          </div>
-          <p>
-            On-device jobs never leave this tab. Press jobs live on this host only
-            while they run, then they are deleted. Do not upload secrets you cannot
-            afford to expose in transit.
-          </p>
-          <p>
-            <span data-cap>40 MB</span> upload. Eight press jobs per hour per
-            address. One press job at a time. Files are deleted on download or
-            within <span data-ttl>15 minutes</span>.
-          </p>
-        </div>
-        <nav class="footer-nav" aria-labelledby="footer-data">
-          <h2 id="footer-data" class="footer-heading">Data and transparency</h2>
-          <ul class="footer-list" role="list">
-            <li>
-              <a href="#how-we-handle-your-data" data-info-link="how-we-handle-your-data">How we handle your data</a>
-            </li>
-            <li><a href="#privacy" data-info-link="privacy">Privacy policy</a></li>
-            <li><a href="#cookies" data-info-link="cookies">Cookie policy</a></li>
-            <li><a href="#credits" data-info-link="credits">Credits</a></li>
-            <li>
-              <a href="#editorial-policy" data-info-link="editorial-policy">Editorial policy</a>
-            </li>
-          </ul>
-        </nav>
-        <nav class="footer-nav" aria-labelledby="footer-legal">
-          <h2 id="footer-legal" class="footer-heading">Legal</h2>
-          <ul class="footer-list" role="list">
-            <li>
-              <a href="#about-packetreef" data-info-link="about-packetreef">About PacketReef</a>
-            </li>
-            <li><a href="#contact" data-info-link="contact">Contact</a></li>
-            <li><a href="#terms" data-info-link="terms">Terms of use</a></li>
-            <li><a href="#disclaimer" data-info-link="disclaimer">Disclaimer</a></li>
-            <li>
-              <a href="#accessibility" data-info-link="accessibility">Accessibility</a>
-            </li>
-            <li>
-              <a href="#acceptable-use" data-info-link="acceptable-use">Acceptable use</a>
-            </li>
-            <li>
-              <a href="#report-abuse" data-info-link="report-abuse">Report abuse</a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-      <div class="colophon-base">
-        <p class="colophon-mark">Bindmark. Philimon Qwero. MIT license.</p>
-        <p class="colophon-note">On-device PDF tools, hosted press jobs, no account, no archive.</p>
-      </div>
+      <p class="colophon-mark">Bindmark. Philimon Qwero. MIT.</p>
+      <nav class="footer-min" aria-label="Site">
+        <a href="#privacy" data-info-link="privacy">Privacy</a>
+        <a href="#terms" data-info-link="terms">Terms</a>
+        <a href="#credits" data-info-link="credits">Open source credits</a>
+        <a href="https://github.com/boeqwero/pdf-paywall-free" rel="noopener noreferrer">GitHub</a>
+      </nav>
     </footer>
 
     <dialog id="info-dialog" class="info-dialog" aria-labelledby="info-title">

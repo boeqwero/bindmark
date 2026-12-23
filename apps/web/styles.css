@@ -1,27 +1,26 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (print docket) · contrast: pass · v2.3.0
- * Critique: a working print-shop docket, not a SaaS landing. One workbench: desk jobs in tide, press jobs in rust, one live ticket.
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (editorial print shop) · contrast: pass · v2.4.0
+ * Critique: cotton paper, drafting marks, vermilion only on the run. Not a SaaS landing.
  * Dial: ENERGY 1 / RHYTHM 2 / MOTION 2
- * waive 7b: accent-ink is paper-warm off-white so the run button reads as ink on a stamp, not a sterile #fff chip
- * tide: on-device jobs stay on the desk (teal), rust stays the hosted press
+ * waive 7b: accent-ink is white so the vermilion run button reads as press ink, not a grey chip
  */
 :root {
   color-scheme: light;
-  --paper: #f8f9fa;
+  --paper: #faf9f6;
   --paper-raised: #ffffff;
-  --paper-sunk: #eef1f4;
-  --ink: #111827;
-  --ink-soft: #1f2937;
-  --mute: #6b7280;
-  --rule: #e2e8f0;
-  --rule-soft: #eef2f6;
-  --rule-strong: #94a3b8;
-  --accent: #e5322d;
-  --accent-deep: #c41e1a;
+  --paper-sunk: #f1efe9;
+  --ink: #18181b;
+  --ink-soft: #27272a;
+  --mute: #71717a;
+  --rule: #e5e2dc;
+  --rule-soft: #eeebe4;
+  --rule-strong: #c4bfb5;
+  --accent: #d94e1f;
+  --accent-deep: #b83e16;
   --accent-ink: #ffffff;
-  --tide: #111827;
-  --tide-deep: #030712;
+  --tide: #18181b;
+  --tide-deep: #09090b;
   --tide-ink: #ffffff;
-  --focus: #e5322d;
+  --focus: #d94e1f;
   --error: #8b1e10;
   --error-bg: #f4dfd6;
   --warn: #7a5312;
@@ -69,22 +68,22 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #171310;
-  --paper-raised: #211b16;
-  --paper-sunk: #120f0c;
-  --ink: #f3ead8;
-  --ink-soft: #d7ccb8;
-  --mute: #a99d8a;
-  --rule: #3a3128;
-  --rule-soft: #2b241e;
-  --rule-strong: #7d6f5c;
-  --accent: #e2683f;
-  --accent-deep: #f07c54;
-  --accent-ink: #1b0e08;
-  --tide: #6fb8b0;
-  --tide-deep: #8fd0c9;
-  --tide-ink: #0e1c1b;
-  --focus: #f39a72;
+  --paper: #111214;
+  --paper-raised: #191b1f;
+  --paper-sunk: #0c0d10;
+  --ink: #f4f4f5;
+  --ink-soft: #e4e4e7;
+  --mute: #a1a1aa;
+  --rule: #2a2d34;
+  --rule-soft: #22252b;
+  --rule-strong: #3f444e;
+  --accent: #d94e1f;
+  --accent-deep: #f06a38;
+  --accent-ink: #ffffff;
+  --tide: #f4f4f5;
+  --tide-deep: #ffffff;
+  --tide-ink: #111214;
+  --focus: #f06a38;
   --error: #ff9b86;
   --error-bg: #3a1b15;
   --warn: #e7c27a;
@@ -115,22 +114,22 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --paper: #171310;
-    --paper-raised: #211b16;
-    --paper-sunk: #120f0c;
-    --ink: #f3ead8;
-    --ink-soft: #d7ccb8;
-    --mute: #a99d8a;
-    --rule: #3a3128;
-    --rule-soft: #2b241e;
-    --rule-strong: #7d6f5c;
-    --accent: #e2683f;
-    --accent-deep: #f07c54;
-    --accent-ink: #1b0e08;
-    --tide: #6fb8b0;
-    --tide-deep: #8fd0c9;
-    --tide-ink: #0e1c1b;
-    --focus: #f39a72;
+    --paper: #111214;
+    --paper-raised: #191b1f;
+    --paper-sunk: #0c0d10;
+    --ink: #f4f4f5;
+    --ink-soft: #e4e4e7;
+    --mute: #a1a1aa;
+    --rule: #2a2d34;
+    --rule-soft: #22252b;
+    --rule-strong: #3f444e;
+    --accent: #d94e1f;
+    --accent-deep: #f06a38;
+    --accent-ink: #ffffff;
+    --tide: #f4f4f5;
+    --tide-deep: #ffffff;
+    --tide-ink: #111214;
+    --focus: #f06a38;
     --error: #ff9b86;
     --error-bg: #3a1b15;
     --warn: #e7c27a;
@@ -2180,7 +2179,8 @@ body {
 
 .site-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
   gap: 0.8rem 1.2rem;
   align-items: center;
   padding-block: 0.7rem;
@@ -2237,10 +2237,9 @@ body {
 
 .directory {
   display: grid;
-  grid-template-columns: 10.5rem minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-  margin-top: 1.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: 0.5rem;
 }
 
 .directory-index {
@@ -2497,7 +2496,139 @@ body {
 }
 
 .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 0.9fr);
+  gap: var(--space-5);
+  align-items: start;
   padding-top: 0.5rem;
+}
+
+.ws-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ws-bar .tool-mark {
+  width: 2rem;
+  height: 2rem;
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 1.25rem 0 1.5rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+
+.seg button {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--mute);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--rule);
+}
+
+.seg button:last-child {
+  border-right: 0;
+}
+
+.seg button.is-active,
+.seg button[aria-selected="true"] {
+  color: var(--ink);
+  background: var(--paper-sunk);
+}
+
+.blueprint {
+  width: min(100%, 16rem);
+  height: auto;
+  color: var(--mute);
+  margin-bottom: 0.4rem;
+}
+
+.blueprint .sheet-stack rect {
+  fill: var(--paper-raised);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.blueprint .fold {
+  fill: var(--paper-sunk);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.blueprint .crop-mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.dropzone.is-dragging .sheet-stack {
+  transform: translateY(-3px);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.live-preview {
+  margin: 0.85rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.live-preview svg {
+  display: block;
+  width: min(100%, 10rem);
+  margin-inline: auto;
+  color: var(--ink);
+}
+
+.live-preview figcaption {
+  margin-top: 0.4rem;
+  font-family: var(--type-mono);
+  font-size: 0.72rem;
+  color: var(--mute);
+  text-align: center;
+}
+
+.footer-min {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.footer-min a {
+  color: var(--mute);
+  text-decoration: none;
+}
+
+.footer-min a:hover {
+  color: var(--ink);
+}
+
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  align-items: baseline;
+}
+
+@media (max-width: 55.99rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .ws-bar {

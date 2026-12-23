@@ -58,7 +58,7 @@ const DESK_NOTE = "This stays in this tab. Nothing is uploaded. No account.";
 const JOBS = {
   merge: {
     name: "Merge PDFs",
-    blurb: "Stack files in the order you drop them. Nothing is uploaded.",
+    blurb: "Stack PDFs in order",
     run: "Merge these PDFs",
     result: "One PDF in the order you attached",
     accepts: "Two or more PDFs",
@@ -74,7 +74,7 @@ const JOBS = {
   },
   split: {
     name: "Split or extract",
-    blurb: "Keep a page range as a new PDF. This stays in the tab.",
+    blurb: "Keep chosen pages only",
     run: "Extract pages",
     result: "A PDF with only the pages you keep",
     accepts: "PDF only",
@@ -87,7 +87,7 @@ const JOBS = {
   },
   pages: {
     name: "Rotate, reorder, delete",
-    blurb: "Fix page order, rotation, or extras without an upload.",
+    blurb: "Rotate reorder or delete",
     run: "Edit pages",
     result: "A PDF with the pages rotated, reordered, or removed",
     accepts: "PDF only",
@@ -100,7 +100,8 @@ const JOBS = {
   },
   stamp: {
     name: "Watermark, numbers, Bates",
-    blurb: "Stamp text, page numbers, or Bates marks on every page in this tab.",
+    blurb: "Mark pages with type",
+    station: "bindery",
     run: "Stamp this PDF",
     result: "A PDF with watermark, page numbers, or Bates marks",
     accepts: "PDF only",
@@ -109,11 +110,10 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Runs in this tab",
     berth: "device",
-    station: "finish",
   },
   img2pdf: {
     name: "Images to PDF",
-    blurb: "JPG, PNG, or WebP into one PDF, one page per image.",
+    blurb: "Photos become one PDF",
     run: "Make a PDF",
     result: "One PDF, one page per image",
     accepts: "JPEG, PNG, or WebP",
@@ -129,7 +129,7 @@ const JOBS = {
   },
   reverse: {
     name: "Reverse pages",
-    blurb: "Last page first. Stays in this tab.",
+    blurb: "Last page comes first",
     run: "Reverse this PDF",
     result: "The same PDF with pages in reverse order",
     accepts: "PDF only",
@@ -142,7 +142,7 @@ const JOBS = {
   },
   crop: {
     name: "Crop margins",
-    blurb: "Trim the same margin from every page, in this tab.",
+    blurb: "Trim every page evenly",
     run: "Crop this PDF",
     result: "A PDF with tighter crop boxes",
     accepts: "PDF only",
@@ -155,7 +155,7 @@ const JOBS = {
   },
   compare: {
     name: "Compare PDFs",
-    blurb: "Page counts and page boxes. Not a pixel or text diff.",
+    blurb: "Count pages and boxes",
     run: "Compare these PDFs",
     result: "A one-page ticket with counts and box mismatches",
     accepts: "Two PDFs",
@@ -171,7 +171,7 @@ const JOBS = {
   },
   ocr: {
     name: "Searchable PDF",
-    blurb: "Scanned PDF or photo. Tesseract writes a text layer you can select and search.",
+    blurb: "Make scans searchable",
     run: "Make searchable PDF",
     result: "A PDF with a selectable, searchable text layer",
     accepts: "PDF, JPEG, PNG or TIFF",
@@ -187,7 +187,7 @@ const JOBS = {
   },
   tables: {
     name: "Tables to Excel and CSV",
-    blurb: "Receipts, statements, and scanned tables. You get Excel and CSV in a zip.",
+    blurb: "Tables to Excel CSV",
     run: "Extract tables",
     result: "A zip with Excel (.xlsx) and CSV files for each table",
     accepts: "PDF, JPEG, PNG or TIFF",
@@ -203,7 +203,7 @@ const JOBS = {
   },
   compress: {
     name: "Smart compression",
-    blurb: "Email, balanced, or print. Ghostscript, no watermark.",
+    blurb: "Shrink without watermark",
     run: "Compress this PDF",
     result: "A smaller PDF, no watermark",
     accepts: "PDF only",
@@ -216,7 +216,7 @@ const JOBS = {
   },
   docx: {
     name: "PDF to Word",
-    blurb: "Digital PDFs become .docx. Scanned files get a warning; OCR them first.",
+    blurb: "PDF becomes Word file",
     run: "Convert to Word",
     result: "A Word document (.docx)",
     accepts: "PDF only",
@@ -229,7 +229,7 @@ const JOBS = {
   },
   images: {
     name: "PDF to images",
-    blurb: "One PNG or JPEG per page, 150 dpi cap, returned as a zip.",
+    blurb: "Pages as image zip",
     run: "Export page images",
     result: "A zip of PNG or JPEG pages, 150 dpi cap",
     accepts: "PDF only",
@@ -242,7 +242,7 @@ const JOBS = {
   },
   unlock: {
     name: "Open with password",
-    blurb: "Opens a PDF you already have a password for. Bindmark does not guess or crack.",
+    blurb: "Open with your password",
     run: "Open this PDF",
     result: "A PDF without owner restrictions, if the password is correct",
     accepts: "PDF only",
@@ -255,7 +255,7 @@ const JOBS = {
   },
   flatten: {
     name: "Flatten annotations",
-    blurb: "Bake comments and form fields into the page so they print as ink.",
+    blurb: "Bake marks into pages",
     run: "Flatten this PDF",
     result: "A PDF with comments and form fields baked into the page",
     accepts: "PDF only",
@@ -268,7 +268,7 @@ const JOBS = {
   },
   repair: {
     name: "Repair PDF",
-    blurb: "qpdf rewrites a damaged file. Ghostscript is the fallback.",
+    blurb: "Rebuild a damaged PDF",
     run: "Repair this PDF",
     result: "A rewritten PDF, if the objects can be recovered",
     accepts: "PDF only",
@@ -281,7 +281,7 @@ const JOBS = {
   },
   pdfa: {
     name: "PDF to PDF/A",
-    blurb: "Ghostscript PDF/A-2b for long-term copies. Not a certified archive deposit.",
+    blurb: "Archive-ready PDF copy",
     run: "Make PDF/A",
     result: "A PDF/A-2b file from Ghostscript",
     accepts: "PDF only",
@@ -294,7 +294,8 @@ const JOBS = {
   },
   grayscale: {
     name: "Grayscale",
-    blurb: "Convert color to gray with Ghostscript.",
+    blurb: "Strip color to gray",
+    station: "press",
     run: "Make grayscale",
     result: "A gray PDF",
     accepts: "PDF only",
@@ -303,11 +304,10 @@ const JOBS = {
     extensions: [".pdf"],
     limitText: "Up to 90 seconds",
     berth: "press",
-    station: "finish",
   },
   extractimg: {
     name: "Extract images",
-    blurb: "Pull embedded pictures with Poppler. Not a photo of each page.",
+    blurb: "Pull embedded pictures",
     run: "Extract images",
     result: "A zip of embedded images",
     accepts: "PDF only",
@@ -320,7 +320,7 @@ const JOBS = {
   },
   text: {
     name: "PDF to text",
-    blurb: "Poppler text and a Markdown view. Scans need OCR first.",
+    blurb: "Plain text from PDF",
     run: "Extract text",
     result: "A zip with document.txt and document.md",
     accepts: "PDF only",
@@ -333,7 +333,7 @@ const JOBS = {
   },
   protect: {
     name: "Protect PDF",
-    blurb: "Lock with a password you choose. AES-256 via qpdf. Bindmark will not keep it.",
+    blurb: "Lock with a password",
     run: "Lock this PDF",
     result: "An encrypted PDF that needs that password to open",
     accepts: "PDF only",
@@ -346,7 +346,7 @@ const JOBS = {
   },
   office: {
     name: "Office to PDF",
-    blurb: "Word, PowerPoint, or Excel through LibreOffice.",
+    blurb: "Office file to PDF",
     run: "Convert to PDF",
     result: "A PDF from the office file",
     accepts: "DOC, DOCX, PPT, PPTX, XLS, XLSX",
@@ -359,7 +359,7 @@ const JOBS = {
   },
   pptx: {
     name: "PDF to PowerPoint",
-    blurb: "One image slide per page. Text is not editable.",
+    blurb: "Pages as image slides",
     run: "Make a PowerPoint",
     result: "A .pptx of page images",
     accepts: "PDF only",
@@ -889,8 +889,8 @@ function renderEmpty() {
   }
   const foot =
     job.berth === "device"
-      ? "This stays in this tab. Nothing is uploaded."
-      : `No account. The file is deleted on download or within ${escapeHtml(ttlText())}.`;
+      ? "This stays in this tab."
+      : `Deleted on download or within ${escapeHtml(ttlText())}.`;
   const disclaimer = job.disclaimer
     ? `<p class="disclaimer">${escapeHtml(job.disclaimer)}</p>`
     : "";
@@ -1338,6 +1338,9 @@ function syncKind() {
   if (wsTitle) wsTitle.textContent = job.name;
   const wsFile = document.getElementById("ws-file");
   if (wsFile) wsFile.textContent = filesLine();
+  const wsMark = document.getElementById("ws-mark");
+  if (wsMark) wsMark.innerHTML = toolIcon(kind);
+  updateLivePreview();
   const passwordLabel = document.getElementById("password-heading");
   const passwordHint = document.getElementById("password-hint");
   if (passwordLabel) {
@@ -1353,20 +1356,7 @@ function syncKind() {
     accuracyNote.textContent = job.disclaimer || "";
     accuracyNote.hidden = !job.disclaimer;
   }
-  if (runNote) {
-    runNote.textContent = "";
-    if (job.berth === "device") {
-      runNote.textContent = DESK_NOTE;
-    } else {
-      runNote.append(
-        "The file is deleted after download, or automatically within ",
-      );
-      const ttl = document.createElement("span");
-      ttl.dataset.ttl = "";
-      ttl.textContent = ttlText();
-      runNote.append(ttl, ". No account. No copy kept.");
-    }
-  }
+  if (runNote) runNote.hidden = true;
   if (ticketPanel) ticketPanel.dataset.berth = job.berth;
   if (jobCaption) {
     jobCaption.textContent = job.blurb || job.hint;
@@ -2073,6 +2063,7 @@ function pickKind(kind) {
 
 form.addEventListener("change", (event) => {
   if (event.target.name === "kind") syncKind();
+  else updateLivePreview();
   if (event.target.id === "img-camera") {
     fileInput.setAttribute("capture", event.target.checked ? "environment" : "");
     if (!event.target.checked) fileInput.removeAttribute("capture");
@@ -2290,6 +2281,83 @@ async function loadLimits() {
   }
 }
 
+function updateLivePreview() {
+  const box = document.getElementById("live-preview");
+  const svg = document.getElementById("preview-svg");
+  if (!box || !svg) return;
+  const kind = selectedKind();
+  if (!["crop", "stamp", "pages"].includes(kind)) {
+    box.hidden = true;
+    svg.replaceChildren();
+    return;
+  }
+  box.hidden = false;
+  const ns = "http://www.w3.org/2000/svg";
+  const el = (name, attrs) => {
+    const node = document.createElementNS(ns, name);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    return node;
+  };
+  svg.replaceChildren();
+  const page = el("rect", {
+    x: "20",
+    y: "16",
+    width: "120",
+    height: "168",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.5",
+  });
+  svg.appendChild(page);
+  if (kind === "crop") {
+    const margin = Number((form.querySelector('input[name="margin"]:checked') || {}).value || 0);
+    const inset = Math.min(36, 8 + margin / 3);
+    svg.appendChild(
+      el("rect", {
+        x: String(20 + inset),
+        y: String(16 + inset),
+        width: String(120 - inset * 2),
+        height: String(168 - inset * 2),
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": "1",
+        "stroke-dasharray": "3 3",
+      }),
+    );
+  }
+  if (kind === "pages") {
+    const rotate = Number((form.querySelector('input[name="rotate"]:checked') || {}).value || 0);
+    page.setAttribute("transform", `rotate(${rotate} 80 100)`);
+  }
+  if (kind === "stamp") {
+    const mark = (document.getElementById("watermark") || {}).value || "MARK";
+    const angle = Number((document.getElementById("wm-angle") || {}).value || 32);
+    const opacity = (Number((document.getElementById("wm-opacity") || {}).value || 18) / 100).toFixed(2);
+    const text = el("text", {
+      x: "80",
+      y: "108",
+      "text-anchor": "middle",
+      "font-size": "14",
+      fill: "currentColor",
+      opacity,
+      transform: `rotate(${angle} 80 100)`,
+    });
+    text.textContent = String(mark).slice(0, 18) || "MARK";
+    svg.appendChild(text);
+    if (document.getElementById("page-numbers") && document.getElementById("page-numbers").checked) {
+      const nums = el("text", {
+        x: "80",
+        y: "172",
+        "text-anchor": "middle",
+        "font-size": "8",
+        fill: "currentColor",
+      });
+      nums.textContent = "Page 1 of n";
+      svg.appendChild(nums);
+    }
+  }
+}
+
 function applyStation(station) {
   const next = station || "all";
   document.querySelectorAll("[data-station-tab]").forEach((btn) => {
@@ -2300,15 +2368,21 @@ function applyStation(station) {
   document.querySelectorAll(".job").forEach((row) => {
     const input = row.querySelector('input[name="kind"]');
     const job = input && JOBS[input.value];
-    row.hidden = !(next === "all" || (job && job.station === next));
+    row.hidden = !job || !stationMatch(job, next);
   });
   document.querySelectorAll(".jobs").forEach((group) => {
     group.hidden = ![...group.querySelectorAll(".job")].some((row) => !row.hidden);
   });
   document.querySelectorAll(".tool-card").forEach((card) => {
     const job = JOBS[card.dataset.kind];
-    card.hidden = !(next === "all" || (job && job.station === next));
+    card.hidden = !job || !stationMatch(job, next);
   });
+}
+
+function stationMatch(job, next) {
+  if (next === "all") return true;
+  if (next === "device") return job.berth === "device";
+  return job.station === next;
 }
 
 function showCatalog() {
@@ -2385,7 +2459,7 @@ const TOOL_ICONS = {
 
 function toolIcon(kind) {
   const inner = TOOL_ICONS[kind] || TOOL_ICONS.ocr;
-  return `<svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  return `<svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 }
 
 function renderCatalog() {
@@ -2399,7 +2473,7 @@ function renderCatalog() {
     btn.className = "tool-card";
     btn.dataset.kind = kind;
     btn.dataset.berth = job.berth;
-    const where = job.berth === "device" ? "This device" : "The press";
+    const where = job.berth === "device" ? "Local" : "Press";
     btn.innerHTML = `<span class="tool-mark" aria-hidden="true">${toolIcon(kind)}</span><span class="tool-card-copy"><strong>${escapeHtml(job.name)}</strong><span>${escapeHtml(job.blurb)}</span><span class="exec-badge is-${job.berth === "device" ? "local" : "edge"}">${where}</span></span>`;
     btn.addEventListener("click", () => {
       showWorkspace(kind);
